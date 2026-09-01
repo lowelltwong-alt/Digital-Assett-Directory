@@ -1,0 +1,18 @@
+{
+  "schema_version": "dad.mesh_completeness_evidence.v1",
+  "evidence_id": "r8-meta-checker-independence",
+  "evidence_kind": "checker_independence",
+  "audit_id": "dad:mesh-completeness-audit:dad-high-value-recovery",
+  "audit_revision_id": "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1",
+  "role_id": "mesh-meta-checker",
+  "mesh_object_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582",
+  "scope_snapshot_digest": "sha256:8791d7bfc9d311c4b6131a6166ea37eaac912b5015b19ccfa2f66bbc09f41f82",
+  "derivation": {
+    "mode": "fresh",
+    "source_revision_id": null,
+    "source_evidence_ref": null,
+    "source_evidence_digest": null,
+    "reason": "Fresh, revision-bound evidence for this exact R8 semantic slot."
+  },
+  "result": "pass"
+}

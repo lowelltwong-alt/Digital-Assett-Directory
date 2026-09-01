@@ -1,0 +1,37 @@
+{
+  "schema_version": "dad.campaign.role_qualification.v1",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "status": "qualified_candidate",
+  "qualified_at": "2026-08-30T18:21:10Z",
+  "expires_at": "2026-11-19T23:59:59-05:00",
+  "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+  "qualification_method": "deterministic_contract_mesh_and_boundary_review",
+  "limitations": [
+    "Qualification is revision-bound candidate evidence, not a capability score.",
+    "A valid revision-8 mesh binding satisfies only its audit prerequisite and does not authorize H-010, J-100, campaign execution, external effects, or publication."
+  ],
+  "revalidation_triggers": [
+    "campaign revision, manifest digest, mesh binding, or qualification source change",
+    "role contract, source digest, adapter revision, authority, privacy, effect, runtime, or validator change",
+    "qualification expiry or independent-review challenge"
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This role qualification is local revision-8 prelaunch evidence only. It grants neither H-010 qualification authority nor campaign execution and cannot authorize any external, Git, GitHub, deployment, downstream, automation, cleanup, or launch effect.",
+  "role": "bounded-writer",
+  "profile_id": "campaign-role:bounded-writer:r8",
+  "qualified_revision_id": "campaign-role-revision:bounded-writer:r8",
+  "capabilities": [
+    "single-job exact-path implementation",
+    "deterministic focused validation",
+    "complete output and checkpoint handoff"
+  ],
+  "source_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "src/digital_asset_directory/campaign_controller.py": "sha256:18672f7248927b08ba22c1aaef7bd9d9c4f41ffc0d24ae38f03a0726f3c087b2",
+    "schemas/portfolio-execution-control-event.schema.json": "sha256:54f10a32cd1b735e1368771b31d2fed0b3134f8ede08166fcb31483131801dfa"
+  }
+}

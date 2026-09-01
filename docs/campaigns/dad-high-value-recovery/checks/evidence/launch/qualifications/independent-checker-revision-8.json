@@ -1,0 +1,40 @@
+{
+  "schema_version": "dad.campaign.role_qualification.v1",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "status": "qualified_candidate",
+  "qualified_at": "2026-08-30T18:21:10Z",
+  "expires_at": "2026-11-19T23:59:59-05:00",
+  "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+  "qualification_method": "deterministic_contract_mesh_and_boundary_review",
+  "limitations": [
+    "Qualification is revision-bound candidate evidence, not a capability score.",
+    "A valid revision-8 mesh binding satisfies only its audit prerequisite and does not authorize H-010, J-100, campaign execution, external effects, or publication."
+  ],
+  "revalidation_triggers": [
+    "campaign revision, manifest digest, mesh binding, or qualification source change",
+    "role contract, source digest, adapter revision, authority, privacy, effect, runtime, or validator change",
+    "qualification expiry or independent-review challenge"
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This role qualification is local revision-8 prelaunch evidence only. It grants neither H-010 qualification authority nor campaign execution and cannot authorize any external, Git, GitHub, deployment, downstream, automation, cleanup, or launch effect.",
+  "role": "independent-checker",
+  "profile_id": "campaign-role:independent-checker:r8",
+  "qualified_revision_id": "campaign-role-revision:independent-checker:r8",
+  "capabilities": [
+    "distinct read-only acceptance review",
+    "negative-control, stale-evidence, and mesh-completeness detection",
+    "durable receipt and dependency reconciliation"
+  ],
+  "source_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py": "sha256:0d41455a37bbdb01d91d2d9a9db820fee309c135a708af9615f70f00952b27ac",
+    "docs/campaigns/dad-high-value-recovery/checks/validate_campaign_consistency.py": "sha256:ce1de9d2501f64d1ea8ddaeb64daf5420d19530df91975ddccb015cef3fb2e5e",
+    "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json": "sha256:d67f418892fd287a3f237165a327e62c1a3117caca6fc1f574114c577d7d88df",
+    "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json": "sha256:cc98d65f56459a50763b01c773ed5086469d2e1268b66603896c3f93b9023c62",
+    "src/digital_asset_directory/portfolio_execution.py": "sha256:5f22eb55c28438b32c444c439b61a0af5bdfed618aa8f5fda1d4c3b90506480b"
+  }
+}

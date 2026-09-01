@@ -2795,7 +2795,7 @@
     {
       "schema_version": "dad.portable_capability_card.v1",
       "card_id": "portability-card:library-campaign-packet-controller",
-      "revision_id": "portability-card-revision:library-campaign-packet-controller:0.3.2",
+      "revision_id": "portability-card-revision:library-campaign-packet-controller:0.3.3",
       "artifact_id": "library:campaign-packet-controller",
       "artifact_kind": "library",
       "binding_class": "portable_core",
@@ -2873,7 +2873,7 @@
         "dad-high-value-recovery-campaign"
       ],
       "adapter_revision_ids": [
-        "portability-card-revision:adapter-campaign-codex-shell-inert:0.3.2"
+        "portability-card-revision:adapter-campaign-codex-shell-inert:0.3.3"
       ],
       "harness_revision_id": "harness-revision:portable-capability-contract:0.1.0",
       "evidence_refs": [
@@ -2891,7 +2891,7 @@
     {
       "schema_version": "dad.portable_capability_card.v1",
       "card_id": "portability-card:adapter-campaign-codex-shell-inert",
-      "revision_id": "portability-card-revision:adapter-campaign-codex-shell-inert:0.3.2",
+      "revision_id": "portability-card-revision:adapter-campaign-codex-shell-inert:0.3.3",
       "artifact_id": "adapter:campaign-codex-shell-inert",
       "artifact_kind": "runtime_adapter",
       "binding_class": "runtime_adapter",
@@ -2899,7 +2899,7 @@
       "owner": "DAD and Lowell",
       "status": "schema_validated",
       "content_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-      "core_revision_id": "portability-card-revision:library-campaign-packet-controller:0.3.2",
+      "core_revision_id": "portability-card-revision:library-campaign-packet-controller:0.3.3",
       "target_capability_predicate": {
         "runtime_adapter_id": "adapter:codex-host",
         "manual_host_only": true,
@@ -2908,10 +2908,11 @@
         "explicit_repository_local_attestations": true,
         "ed25519_backend_required_for_positive_fold": true,
         "intent_continuity_host_gate_required": false,
+        "live_mesh_binding_validator_required": true,
         "launch_available": false,
         "execution_authorized": false
       },
-      "adapter_interface_digest": "sha256:f55e2ca0f8c3226ce50bf79d6ce6e13f563dd96786b0ea585fccc4c397199662",
+      "adapter_interface_digest": "sha256:26c55fc36a2260f9fae4fefb913c2f3c1b413040a8b71cde56674875ab4c65ab",
       "adapter_interface_sources": [
         "src/digital_asset_directory/campaign_codex_shell_adapter.py",
         "src/digital_asset_directory/campaign_controller.py",
@@ -2944,7 +2945,7 @@
       "rollback_ref": "Remove this candidate adapter binding; no campaign job or state depends on it before separate activation approval.",
       "candidate_only": true,
       "execution_authorized": false,
-      "authority_boundary": "This adapter reads only the canonical repository campaign, explicit repository-local attestation envelopes, fully verified producer/checker and closure receipts, selected terminal-route evidence, immutable navigation receipts, and existing Portfolio journals. It normalizes dry-run, shutdown, terminal-route, and navigation-requirement candidates only and cannot invoke Codex, a shell, Git, a network, continuity hooks, the separate navigation writer, or any campaign job."
+      "authority_boundary": "This adapter reads only the canonical repository campaign, the fixed digest-pinned live mesh-binding validator and its exact revision-8 envelope, explicit repository-local attestation envelopes, fully verified producer/checker and closure receipts, selected terminal-route evidence, immutable navigation receipts, and existing Portfolio journals. It normalizes dry-run, shutdown, terminal-route, and navigation-requirement candidates only and cannot invoke Codex, a shell, Git, a network, continuity hooks, the separate navigation writer, or any campaign job."
     }
   ],
   "candidate_only": true,

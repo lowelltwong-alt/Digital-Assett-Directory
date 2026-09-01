@@ -18,7 +18,13 @@ from typing import Any
 CAMPAIGN_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = CAMPAIGN_ROOT.parents[2]
 MANIFEST_PATH = CAMPAIGN_ROOT / "campaign.json"
-MESH_PATH = CAMPAIGN_ROOT / "mesh" / "agent-mesh.plan.v1.json"
+PRIOR_MESH_PATH = CAMPAIGN_ROOT / "mesh" / "agent-mesh.plan.v1.json"
+MESH_PATH = CAMPAIGN_ROOT / "mesh" / "revision-8" / "agent-mesh.plan.v8.json"
+MESH_BINDING_V1_PATH = CAMPAIGN_ROOT / "mesh" / "mesh-binding-envelope.v1.json"
+MESH_BINDING_V2_PATH = CAMPAIGN_ROOT / "mesh" / "mesh-binding-envelope.v2.json"
+MESH_AUDIT_PATH = (
+    CAMPAIGN_ROOT / "mesh" / "revision-8" / "mesh-completeness-audit.v1.json"
+)
 CANONICAL_RECEIPT_VERIFIER = Path(
     "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py"
 )
@@ -36,8 +42,16 @@ OPERATIONAL_BASELINE = (
     "operational-eligibility-baseline.json"
 )
 RECEIPT_BOUND_DIGEST = "receipt-bound-output-digest:"
-EXPECTED_REVISION = "7-atomic-terminal-navigation-candidate-20260826"
-EXPECTED_ADAPTER_REVISION = "dad-campaign-codex-shell-adapter:0.3.2-prelaunch"
+EXPECTED_REVISION = "8-mesh-completeness-binding-candidate-20260829"
+EXPECTED_ADAPTER_REVISION = "dad-campaign-codex-shell-adapter:0.3.3-prelaunch"
+EXPECTED_MESH_REVISION = "dad:agent-mesh-revision:dad-high-value-recovery:v8"
+EXPECTED_PRIOR_MESH_REVISION = "dad:agent-mesh-revision:dad-high-value-recovery:v7"
+EXPECTED_MESH_BINDING_REVISION = (
+    "dad:agent-mesh-binding-revision:dad-high-value-recovery:v2"
+)
+EXPECTED_MESH_VALIDATOR_DIGEST = (
+    "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9"
+)
 EXPECTED_READINESS_SCHEMA = "dad.campaign.execution_control_binding.v1"
 ATOMIC_SLOT_SCHEMA = "dad.campaign.atomic_case_slots.v2"
 CASE_BINDING_TABLE_SCHEMA = "dad.campaign.atomic_case_binding_table.v2"
@@ -212,10 +226,10 @@ def validate() -> list[str]:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     jobs = _jobs(manifest)
     if manifest.get("revision") != EXPECTED_REVISION:
-        errors.append("campaign revision is not the frozen revision-7 candidate")
+        errors.append("campaign revision is not the frozen revision-8 candidate")
     adapter = manifest.get("execution", {}).get("adapter", {})
     if adapter.get("revision") != EXPECTED_ADAPTER_REVISION:
-        errors.append("campaign adapter revision is not the frozen 0.3.2 candidate")
+        errors.append("campaign adapter revision is not the frozen 0.3.3 candidate")
     readiness = manifest.get("execution", {}).get("readiness_contract", {})
     if (
         not isinstance(readiness, dict)
@@ -227,7 +241,29 @@ def validate() -> list[str]:
         or manifest.get("execution", {}).get("execution_authorized") is not False
         or manifest.get("execution", {}).get("launch_command") != "not-authorized"
     ):
-        errors.append("revision-7 campaign must remain specification-only and inert")
+        errors.append("revision-8 campaign must remain specification-only and inert")
+
+    mesh_qualification = manifest.get("execution", {}).get("mesh_qualification", {})
+    expected_mesh_qualification = {
+        "binding_path": (
+            "docs/campaigns/dad-high-value-recovery/mesh/"
+            "mesh-binding-envelope.v2.json"
+        ),
+        "prior_binding_path": (
+            "docs/campaigns/dad-high-value-recovery/mesh/"
+            "mesh-binding-envelope.v1.json"
+        ),
+        "validator_path": (
+            "C:/Users/lowel/.codex/skills/dad-manifest-graph-engineering/"
+            "scripts/validate_agent_mesh_binding_envelope_v2.py"
+        ),
+        "validator_digest": EXPECTED_MESH_VALIDATOR_DIGEST,
+        "required_gate": "audit_prerequisite_only_other_gates_unverified",
+        "execution_authorized": False,
+        "h010_qualification_authority": False,
+    }
+    if mesh_qualification != expected_mesh_qualification:
+        errors.append("campaign mesh qualification binding differs")
 
     packet_ids = set()
     packets: dict[str, Path] = {}
@@ -604,15 +640,34 @@ def validate() -> list[str]:
     if set(flattened_jobs) != set(jobs) | all_child_ids:
         errors.append("receipt checker job/atomic-child inventory is incomplete")
     mesh = json.loads(MESH_PATH.read_text(encoding="utf-8"))
+    prior_mesh = json.loads(PRIOR_MESH_PATH.read_text(encoding="utf-8"))
     mesh_roles = {
         row.get("role_id"): row
         for row in mesh.get("roles", [])
         if isinstance(row, dict) and isinstance(row.get("role_id"), str)
     }
-    if not {"campaign-navigation-writer", "independent-checker"}.issubset(
-        mesh_roles
-    ):
-        errors.append("mesh lacks terminal navigation writer/checker roles")
+    expected_roles = {
+        "campaign-controller",
+        "human-owner",
+        "bounded-writer",
+        "campaign-navigation-writer",
+        "independent-checker",
+        "mesh-meta-checker",
+    }
+    if set(mesh_roles) != expected_roles:
+        errors.append("revision-8 mesh role set is incomplete or overbroad")
+    if mesh.get("writer_role_id") != "bounded-writer":
+        errors.append("revision-8 mesh writer identity differs")
+    if mesh.get("checker_role_id") != "independent-checker":
+        errors.append("revision-8 mesh top-level checker identity differs")
+    if mesh.get("revision_id") != EXPECTED_MESH_REVISION:
+        errors.append("revision-8 mesh revision identity differs")
+    if mesh.get("supersedes_revision_id") != EXPECTED_PRIOR_MESH_REVISION:
+        errors.append("revision-8 mesh predecessor identity differs")
+    if mesh.get("phase") != "planning" or mesh.get("status") != "planned":
+        errors.append("revision-8 mesh must remain planning-only")
+    if prior_mesh.get("revision_id") != EXPECTED_PRIOR_MESH_REVISION:
+        errors.append("frozen revision-7 mesh identity differs")
     navigation_role_text = json.dumps(
         mesh_roles.get("campaign-navigation-writer", {}), sort_keys=True
     )
@@ -626,6 +681,36 @@ def validate() -> list[str]:
         errors.append("mesh navigation writer does not name every protected path")
     if mesh["source_snapshot_digest"] != _sha256(MANIFEST_PATH):
         errors.append("mesh source_snapshot_digest does not match campaign.json")
+    envelope_v1 = json.loads(MESH_BINDING_V1_PATH.read_text(encoding="utf-8"))
+    envelope_v2 = json.loads(MESH_BINDING_V2_PATH.read_text(encoding="utf-8"))
+    audit = json.loads(MESH_AUDIT_PATH.read_text(encoding="utf-8"))
+    if (
+        envelope_v1.get("revision_id")
+        != "dad:agent-mesh-binding-revision:dad-high-value-recovery:v1"
+        or envelope_v1.get("status") != "absent"
+        or envelope_v1.get("audit_binding", {}).get("ref") is not None
+        or envelope_v1.get("authority", {}).get("execution_authority") is not False
+    ):
+        errors.append("revision-7 absent-audit mesh binding differs")
+    if (
+        envelope_v2.get("revision_id") != EXPECTED_MESH_BINDING_REVISION
+        or envelope_v2.get("status") != "pass"
+        or envelope_v2.get("core_binding", {}).get("revision_id")
+        != EXPECTED_MESH_REVISION
+        or envelope_v2.get("audit_binding", {}).get("revision_id")
+        != "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1"
+        or envelope_v2.get("authority", {}).get("execution_authority") is not False
+        or envelope_v2.get("authority", {}).get("h010_qualification_authority")
+        is not False
+    ):
+        errors.append("revision-8 passing mesh binding differs")
+    if (
+        audit.get("status") != "pass"
+        or audit.get("meta_checker_role_id") != "mesh-meta-checker"
+        or audit.get("whole_work_checker_role_id") != "independent-checker"
+        or audit.get("authority", {}).get("execution_authority") is not False
+    ):
+        errors.append("revision-8 mesh completeness audit boundary differs")
     return errors
 
 

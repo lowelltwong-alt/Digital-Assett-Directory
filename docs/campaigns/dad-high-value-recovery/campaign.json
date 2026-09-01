@@ -1,7 +1,7 @@
 {
   "schema_version": "long_run_campaign.v2",
   "campaign_id": "dad-high-value-recovery-v1",
-  "revision": "7-atomic-terminal-navigation-candidate-20260826",
+  "revision": "8-mesh-completeness-binding-candidate-20260829",
   "title": "DAD High-Value Recovery: evidence, enforcement, outcomes, closure, pilot, and scale-or-shrink",
   "objective": "Repair DAD's value spine and enforcement, then require comparable real-task evidence for a human scale, narrow, retire, or re-audit decision.",
   "completion_evidence": [
@@ -43,7 +43,7 @@
     },
     {
       "path": "docs/campaigns/dad-high-value-recovery/campaign.md",
-      "digest": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6"
+      "digest": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547"
     },
     {
       "path": "docs/campaigns/dad-high-value-recovery/09_RESEARCH_BENCHMARK_AND_DESIGN_PRINCIPLES.md",
@@ -97,7 +97,16 @@
     "durability_command": "python docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py",
     "adapter": {
       "name": "dad-campaign-codex-shell-inert",
-      "revision": "dad-campaign-codex-shell-adapter:0.3.2-prelaunch"
+      "revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch"
+    },
+    "mesh_qualification": {
+      "binding_path": "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json",
+      "prior_binding_path": "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v1.json",
+      "validator_path": "C:/Users/lowel/.codex/skills/dad-manifest-graph-engineering/scripts/validate_agent_mesh_binding_envelope_v2.py",
+      "validator_digest": "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9",
+      "required_gate": "audit_prerequisite_only_other_gates_unverified",
+      "execution_authorized": false,
+      "h010_qualification_authority": false
     },
     "readiness_contract": {
       "schema_version": "dad.campaign.execution_control_binding.v1",
@@ -133,10 +142,10 @@
     "launch_command": "not-authorized",
     "shutdown_command": "python -m digital_asset_directory.campaign_codex_shell_adapter shutdown --manifest docs/campaigns/dad-high-value-recovery/campaign.json --reason operator-stop",
     "qualification_command": "python -m digital_asset_directory.campaign_codex_shell_adapter qualify --repo . --manifest docs/campaigns/dad-high-value-recovery/campaign.json --decision-receipt docs/campaigns/dad-high-value-recovery/checks/evidence/decision/human-decision-receipt.json --job J-100",
-    "qualification_evidence": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/prelaunch-revision-6.json",
-    "dry_run_evidence": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/prelaunch-dry-run-revision-6.json",
+    "qualification_evidence": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/prelaunch-revision-8.json",
+    "dry_run_evidence": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/prelaunch-dry-run-revision-8.json",
     "authorization_receipt": "not-authorized",
-    "independent_launch_review": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/independent-launch-review-revision-6.json",
+    "independent_launch_review": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/independent-launch-review-revision-8.json",
     "revision_6_evidence_status": "historical-predecessor-evidence-only",
     "controller_projection_only": true
   },
@@ -430,7 +439,7 @@
                     "docs/campaigns/dad-high-value-recovery/jobs/J-100_REPRODUCIBLE_BASELINE.md"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/01_BASELINE_AND_FREEZE.md": "sha256:3e37859df7d52b455e5027fdff540d2742bcb56639e2d91f54978499bc775d55",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-100_REPRODUCIBLE_BASELINE.md": "sha256:bf4c0171653a81c1f278d1f5154c7a6f9618adb88593c98b9eed21254956043a"
                   },
@@ -459,8 +468,8 @@
                     "privacy-safe reporting"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-100:r1",
                   "lease_minutes": 90,
@@ -560,7 +569,7 @@
                     "AGENTS.md"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/01_BASELINE_AND_FREEZE.md": "sha256:3e37859df7d52b455e5027fdff540d2742bcb56639e2d91f54978499bc775d55",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-110_TEMPORARY_EXPANSION_FREEZE.md": "sha256:33c4e97c74c86bb8e488e9bbf9ef772ed6e482a51133d111dd408c4e889b04c0",
                     "AGENTS.md": "sha256:96187b6dfb882ba0c5d7d99922befe129b4feffb53d9e3d64f3cd77adb76e898"
@@ -590,8 +599,8 @@
                     "key-value change recording"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-110:r1",
                   "lease_minutes": 45,
@@ -718,7 +727,7 @@
                     ".github/workflows/scheduled-full-regression.yml"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/02_CI_AND_ENFORCEMENT_RECOVERY.md": "sha256:cfc67c4c12832742cfd2db6e84b1e7c1cd93769bf2a62bfeb02bdc9a09a44a7d",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-200_REPAIR_LOCAL_AND_SCHEDULED_REGRESSION.md": "sha256:cf0e92193fdef7a5d5e1b9a9448aee3638b524daef98e68321cde9b0fca0f4d4",
                     ".github/workflows/scheduled-full-regression.yml": "sha256:3ec1e49ae537d10cbdd3b90a5e4788c20d8666d974df2b08ae055f75144d8dae"
@@ -748,8 +757,8 @@
                     "Python and workflow validation"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-200:r1",
                   "lease_minutes": 180,
@@ -849,7 +858,7 @@
                     ".github/workflows/dad-contract-check.yml"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/02_CI_AND_ENFORCEMENT_RECOVERY.md": "sha256:cfc67c4c12832742cfd2db6e84b1e7c1cd93769bf2a62bfeb02bdc9a09a44a7d",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-210_BIND_REQUIRED_CHECKS_AND_PROTECTION.md": "sha256:0aceede50d17b7b1e45013e46b67e6b4365482b733ff28dbaea110357ec6f6d9",
                     ".github/workflows/dad-contract-check.yml": "sha256:ed7b2abf8db39cfd3126fc273cd7b4d968635def0b93233fe93c4bb5eff54c9a"
@@ -883,8 +892,8 @@
                     "failure-injection testing"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-210:r1",
                   "lease_minutes": 180,
@@ -986,7 +995,7 @@
                     ".github/workflows/dad-contract-check.yml"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/02_CI_AND_ENFORCEMENT_RECOVERY.md": "sha256:cfc67c4c12832742cfd2db6e84b1e7c1cd93769bf2a62bfeb02bdc9a09a44a7d",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-215_OBSERVE_FOUR_WEEK_CI_STABILITY.md": "sha256:d233cfc900e4ec3864f95e2ef452a3932e2bd20f17158fdedc314bbf59bb027d",
                     ".github/workflows/dad-contract-check.yml": "sha256:ed7b2abf8db39cfd3126fc273cd7b4d968635def0b93233fe93c4bb5eff54c9a"
@@ -1015,8 +1024,8 @@
                     "append-only evidence handling"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/ci-stability-observer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/ci-stability-observer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-215-cohort-gate:r2",
                   "lease_minutes": 60,
@@ -1210,7 +1219,7 @@
                     "src/digital_asset_directory/dad_library.py"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/03_OUTCOME_CONTRACT_AND_DATA_REPAIR.md": "sha256:ed1b7da561e52c41e941e25aa7eb21f2cf4283052d525401053d160155d0edee",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-300_ENFORCE_RECOMMENDATION_OUTCOME_CONTRACT.md": "sha256:c78bf39aaebc2394beda5a83160adfad7f84828bc8abdc63a1eb1f968d9ee77e",
                     "schemas/repo-asset-usage.schema.json": "sha256:319ab44e08c9205dbe53d9ed137f7a612b329d1a01fd9e779611c0cd12e6ef0b",
@@ -1257,8 +1266,8 @@
                     "idempotency and negative-fixture testing"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-300:r1",
                   "lease_minutes": 180,
@@ -1364,7 +1373,7 @@
                     "docs/campaigns/dad-high-value-recovery/jobs/J-310_CLASSIFY_AND_QUARANTINE_LEGACY_OUTCOMES.md"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/03_OUTCOME_CONTRACT_AND_DATA_REPAIR.md": "sha256:ed1b7da561e52c41e941e25aa7eb21f2cf4283052d525401053d160155d0edee",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-310_CLASSIFY_AND_QUARANTINE_LEGACY_OUTCOMES.md": "sha256:1ee6685a8fa413d1badd945c8bdf90d50c2c1fed04eb20e4cc679de7ae07ab16"
                   },
@@ -1395,8 +1404,8 @@
                     "zero-write verification"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-310:r1",
                   "lease_minutes": 120,
@@ -1497,7 +1506,7 @@
                     "src/digital_asset_directory/learning_yield_report.py"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/03_OUTCOME_CONTRACT_AND_DATA_REPAIR.md": "sha256:ed1b7da561e52c41e941e25aa7eb21f2cf4283052d525401053d160155d0edee",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-320_CORRECT_LEARNING_YIELD_SEMANTICS.md": "sha256:02f0439fbee6666b9c8be7ff1a06e834d4f106f708c938ac9effb0b585b70d3e",
                     "src/digital_asset_directory/learning_yield_report.py": "sha256:f350ac1fda26405c247d8747d26175e44a3dcc301ab7657991ac4838b1206f32"
@@ -1529,8 +1538,8 @@
                     "golden-fixture testing"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-320:r1",
                   "lease_minutes": 120,
@@ -1662,7 +1671,7 @@
                     "processed/reports/dad-high-value-recovery/operational-eligibility-baseline.json"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/04_OPERATOR_BACKLOG_AND_LIFECYCLE_RECOVERY.md": "sha256:a619ccf8e8c5e401b4a10a4a56ece22d46ab1757dbc589dabd2147dbdcf22dbe",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-400_CLOSE_OPERATIONAL_AND_WORKSPACE_DEBT.md": "sha256:8155e7fac2be2ff2e349ee484798dbf6bf3606a672170694f12c399b6154d595",
                     "src/digital_asset_directory/agent_session_reaper.py": "sha256:2b329d392afb4f0e99a419bf28e1c17a37a8958b7da26249d69f6afa8c3e9336",
@@ -1692,8 +1701,8 @@
                     "human-attention projection"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-400:r1",
                   "lease_minutes": 180,
@@ -1793,7 +1802,7 @@
                     "src/digital_asset_directory/daemon.py"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/04_OPERATOR_BACKLOG_AND_LIFECYCLE_RECOVERY.md": "sha256:a619ccf8e8c5e401b4a10a4a56ece22d46ab1757dbc589dabd2147dbdcf22dbe",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-410_RECONCILE_DAEMON_JOURNAL_AND_TASK_HEALTH.md": "sha256:3c9c8198fb737961098cd5e9b3231c790ec05e813e1b99ff6e89e1d8498dffa5",
                     "src/digital_asset_directory/daemon.py": "sha256:61c7f0e9b9238dd560830485fc2ae36fb4304d9a93a885b8759e3dd0e59e88e8"
@@ -1827,8 +1836,8 @@
                     "Windows task evidence reconciliation"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-410:r1",
                   "lease_minutes": 120,
@@ -1961,7 +1970,7 @@
                     "docs/campaigns/dad-high-value-recovery/jobs/J-500_FREEZE_PILOT_PROTOCOL_AND_CASES.md"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/05_THREE_WORKFLOW_PILOT.md": "sha256:f5a36c6e34686ca240db4c8c6e8a788e4dfe990b705c3f960bff30a69b484988",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-500_FREEZE_PILOT_PROTOCOL_AND_CASES.md": "sha256:678a0301f51fcb66ee674c25dca3ef63e925c57b2f6fdf63de3dd504f1257384"
                   },
@@ -1992,8 +2001,8 @@
                     "privacy and authority scoping"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-designer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-designer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-500:r1",
                   "lease_minutes": 120,
@@ -2187,7 +2196,7 @@
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/05_THREE_WORKFLOW_PILOT.md": "sha256:f5a36c6e34686ca240db4c8c6e8a788e4dfe990b705c3f960bff30a69b484988",
                       "docs/campaigns/dad-high-value-recovery/jobs/J-510_RUN_10_TASK_SHADOW_CALIBRATION.md": "sha256:709bcdb219e16513a21c543e87e965b786586ac8ceb2d5c67f0d724ca80bdb0e",
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json": "receipt-bound-output-digest:resolve-from-accepted-J-500"
@@ -2219,8 +2228,8 @@
                     "independent final-state verification"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-510-cohort-gate:r2",
                   "lease_minutes": 180,
@@ -2501,7 +2510,7 @@
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/05_THREE_WORKFLOW_PILOT.md": "sha256:f5a36c6e34686ca240db4c8c6e8a788e4dfe990b705c3f960bff30a69b484988",
                       "docs/campaigns/dad-high-value-recovery/jobs/J-520_RUN_20_TASK_COMPARATIVE_PILOT.md": "sha256:e0f0e6806d3eac90e6ba52e2e75f448b7044a79ecede4344870cf4976e5ebee9",
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json": "receipt-bound-output-digest:resolve-from-accepted-J-500"
@@ -2533,8 +2542,8 @@
                     "counterevidence reporting"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-520-cohort-gate:r2",
                   "lease_minutes": 180,
@@ -2945,7 +2954,7 @@
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/05_THREE_WORKFLOW_PILOT.md": "sha256:f5a36c6e34686ca240db4c8c6e8a788e4dfe990b705c3f960bff30a69b484988",
                       "docs/campaigns/dad-high-value-recovery/jobs/J-530_RUN_40_TASK_VALUE_GATE.md": "sha256:688c13f53242040aac71d2d61823ce1a275850b05234e77c44e1c7ec3d9c75ac",
                       "processed/reports/dad-high-value-recovery/pilot-case-bindings.json": "receipt-bound-output-digest:resolve-from-accepted-J-500"
@@ -2977,8 +2986,8 @@
                     "voluntary-use observation"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-530-cohort-gate:r2",
                   "lease_minutes": 180,
@@ -3688,7 +3697,7 @@
                     "docs/campaigns/dad-high-value-recovery/jobs/J-600_ISSUE_SCALE_NARROW_RETIRE_DECISION.md"
                   ],
                   "input_digests": {
-                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:d8dae01993e967c813a3d62638c7b856438cc361a153064e63f4d3d776c027c6",
+                    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547",
                     "docs/campaigns/dad-high-value-recovery/06_SCALE_OR_SHRINK_DECISION.md": "sha256:48249a043586710348714dfc2567fc60f13714e91ea77fca114da3b86bf6bf4b",
                     "docs/campaigns/dad-high-value-recovery/jobs/J-600_ISSUE_SCALE_NARROW_RETIRE_DECISION.md": "sha256:6ca4b76a631b7871d39d395c81dd39c8737a3baa76e090ee85abbd585c0b8347"
                   },
@@ -3716,8 +3725,8 @@
                     "bounded follow-on planning"
                   ],
                   "qualification_evidence": [
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/campaign-owner.json",
-                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker.json"
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/campaign-owner-revision-8.json",
+                    "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json"
                   ],
                   "idempotency_key": "dad-high-value-recovery-v1:J-600:r1",
                   "lease_minutes": 120,

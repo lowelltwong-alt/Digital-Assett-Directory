@@ -28,10 +28,13 @@ its disposition lives only in the independently authored
 Those receipts reconcile navigation and qualification evidence only. They do
 not alter the immutable `76c268d...` finding inventory or prove business value.
 Revision-6 controls remain accepted historical evidence. Revision 7 adds the
-atomic-slot, closure, checker-binding, and terminal-navigation specification,
-but remains inert and unqualified. H-010, J-100, launch, any new staging or
-commit, and every external effect remain blocked behind their separate exact
-gates.
+atomic-slot, closure, checker-binding, and terminal-navigation specification.
+Revision 8 adds a fresh, finite mesh-completeness audit and a two-step binding
+envelope: v1 preserves the exact revision-7 core with audit status `absent`,
+and v2 binds the planned revision-8 core to the first passing preflight audit.
+That passing audit is only a prerequisite. It grants neither H-010 nor
+execution authority. H-010, J-100, launch, any new staging or commit, and every
+external effect remain blocked behind their separate exact gates.
 
 This directory turns the August 2026 DAD audit into an ordered, resumable build
 campaign. It is intentionally not another operating system, dashboard, radar,
@@ -60,8 +63,9 @@ truthful baseline
 
 1. Copy the goal from `GOAL_PROMPT.md` into a new Codex goal.
 2. The package includes the committed bounded revision-6 repairs, their accepted
-   postcommit correction/reconciliation evidence, and a revision-7 prelaunch
-   specification candidate; it still cannot execute J-100.
+   postcommit correction/reconciliation evidence, the frozen revision-7
+   specification, and the revision-8 mesh-completeness binding candidate; it
+   still cannot execute J-100.
 3. Honor the reconciliation checker's actual disposition. Only an accepted,
    exact-byte candidate may be proposed for a separate local commit decision;
    only after the committed candidate passes its postcommit gates may Lowell be
@@ -92,7 +96,7 @@ truthful baseline
 |---:|---|---|
 | 0 | `campaign.md` | Bind authority, non-goals, metrics, stops, and human decisions. |
 | 0A | `campaign.json` | Validate the machine graph and pin launch inputs. |
-| 0B | `mesh/agent-mesh.plan.v1.json` | Keep one writer and a distinct independent checker. |
+| 0B | `mesh/agent-mesh.plan.v1.json`, `mesh/revision-8/agent-mesh.plan.v8.json`, and `mesh/mesh-binding-envelope.v2.json` | Preserve revision 7, add one peer meta-checker, and bind a passing finite preflight audit without granting execution. |
 | 0C | `09_RESEARCH_BENCHMARK_AND_DESIGN_PRINCIPLES.md` | Connect current official AI-engineering practice to DAD keep, repair, add, defer, and retire decisions. |
 | 0D | `checks/LAUNCH_RISK_REVIEW.md` | Review the high-risk launch boundary, candidate revision, blockers, rollback, and human decisions. |
 | 1 | `01_BASELINE_AND_FREEZE.md` | Reproduce the before-state and stop feature expansion. |
@@ -136,7 +140,8 @@ From the repository root:
 ```powershell
 python C:\Users\lowel\.codex\skills\orchestrate-long-run-campaigns\scripts\validate_campaign.py docs/campaigns/dad-high-value-recovery/campaign.json
 python docs/campaigns/dad-high-value-recovery/checks/validate_campaign_consistency.py
-python C:\Users\lowel\.codex\skills\dad-manifest-graph-engineering\scripts\validate_agent_mesh_manifest.py docs/campaigns/dad-high-value-recovery/mesh/agent-mesh.plan.v1.json
+python C:\Users\lowel\.codex\skills\dad-manifest-graph-engineering\scripts\validate_agent_mesh_manifest.py docs/campaigns/dad-high-value-recovery/mesh/revision-8/agent-mesh.plan.v8.json --prior docs/campaigns/dad-high-value-recovery/mesh/agent-mesh.plan.v1.json
+python C:\Users\lowel\.codex\skills\dad-manifest-graph-engineering\scripts\validate_agent_mesh_binding_envelope_v2.py docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json --prior docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v1.json
 ```
 
 Passing these commands validates static specification shape only. It does not

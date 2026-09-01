@@ -11,9 +11,12 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
+import stat
+import sys
 from types import ModuleType
-from typing import Any, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 from .campaign_controller import (
     COHORT_PARENT_IDS,
@@ -38,7 +41,7 @@ from .portfolio_execution import (
 
 
 adapter_id = "adapter:codex-host"
-revision = "dad-campaign-codex-shell-adapter:0.3.2-prelaunch"
+revision = "dad-campaign-codex-shell-adapter:0.3.3-prelaunch"
 AUTHORITY_BOUNDARY = (
     "This manual host adapter normalizes inert, repository-local candidate "
     "evidence only. It cannot launch Codex, execute a campaign job, invoke a "
@@ -54,6 +57,19 @@ CANONICAL_RECEIPT_VERIFIER = Path(
 CANONICAL_RECEIPT_VERIFIER_DIGEST = (
     "sha256:0d41455a37bbdb01d91d2d9a9db820fee309c135a708af9615f70f00952b27ac"
 )
+MESH_BINDING_ENVELOPE = Path(
+    "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json"
+)
+MESH_BINDING_PRIOR_ENVELOPE = Path(
+    "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v1.json"
+)
+MESH_BINDING_VALIDATOR_PATH = Path(
+    r"C:\Users\lowel\.codex\skills\dad-manifest-graph-engineering\scripts\validate_agent_mesh_binding_envelope_v2.py"
+)
+MESH_BINDING_VALIDATOR_DIGEST = (
+    "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9"
+)
+EXPECTED_MESH_BINDING_GATE = "audit_prerequisite_only_other_gates_unverified"
 
 
 def _strict_json_loads(text: str) -> Any:
@@ -123,6 +139,134 @@ def _load_receipt_checker(repo_root: Path) -> ModuleType:
     module.__file__ = str(resolved)
     exec(compile(source, str(resolved), "exec"), module.__dict__)
     return module
+
+
+def _regular_file_without_reparse_chain(path: Path, label: str) -> Path:
+    """Return one exact regular file while rejecting every link/reparse hop."""
+
+    absolute = path.absolute()
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current /= part
+        try:
+            observed = os.lstat(current)
+        except OSError as exc:
+            raise ValueError(f"{label} is missing or unreadable") from exc
+        attributes = int(getattr(observed, "st_file_attributes", 0))
+        if stat.S_ISLNK(observed.st_mode) or attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"{label} traverses a symlink or reparse point")
+    try:
+        observed = os.lstat(absolute)
+    except OSError as exc:
+        raise ValueError(f"{label} is missing or unreadable") from exc
+    if not stat.S_ISREG(observed.st_mode):
+        raise ValueError(f"{label} is not a regular file")
+    if absolute.resolve(strict=True) != absolute:
+        raise ValueError(f"{label} path drifted")
+    return absolute
+
+
+def _load_mesh_binding_validator() -> Callable[[Path], Mapping[str, Any]]:
+    """Load the one pinned global validator and return a repository runner."""
+
+    path = _regular_file_without_reparse_chain(
+        MESH_BINDING_VALIDATOR_PATH, "mesh binding validator"
+    )
+    before = os.stat(path, follow_symlinks=False)
+    try:
+        source = path.read_bytes()
+    except OSError as exc:
+        raise ValueError("mesh binding validator is unreadable") from exc
+    after = os.stat(path, follow_symlinks=False)
+    identity_before = (
+        before.st_dev,
+        before.st_ino,
+        before.st_size,
+        before.st_mtime_ns,
+    )
+    identity_after = (
+        after.st_dev,
+        after.st_ino,
+        after.st_size,
+        after.st_mtime_ns,
+    )
+    if identity_before != identity_after or len(source) != before.st_size:
+        raise ValueError("mesh binding validator changed during its single read")
+    observed_digest = "sha256:" + hashlib.sha256(source).hexdigest()
+    if observed_digest != MESH_BINDING_VALIDATOR_DIGEST:
+        raise ValueError("mesh binding validator digest mismatch")
+    module_name = "digital_asset_directory._verified_dad_mesh_binding_validator"
+    if module_name in sys.modules:
+        raise ValueError("verified mesh binding validator module slot is occupied")
+    module = ModuleType(module_name)
+    module.__file__ = str(path)
+    sys.modules[module_name] = module
+    try:
+        exec(compile(source, str(path), "exec"), module.__dict__)
+    except Exception as exc:
+        raise ValueError("verified mesh binding validator could not be loaded") from exc
+    finally:
+        if sys.modules.get(module_name) is module:
+            del sys.modules[module_name]
+
+    def run(repo_root: Path) -> Mapping[str, Any]:
+        envelope_path = (repo_root / MESH_BINDING_ENVELOPE).resolve(strict=True)
+        prior_path = (repo_root / MESH_BINDING_PRIOR_ENVELOPE).resolve(strict=True)
+        envelope_path, envelope_bytes = module._read_regular_bytes(
+            envelope_path, "mesh binding envelope"
+        )
+        envelope = module._load_json_bytes(
+            envelope_bytes, "mesh binding envelope", envelope_path
+        )
+        runtime = module._load_runtime_bindings()
+        context = module.validate_envelope(
+            envelope,
+            envelope_path,
+            module._sha256(envelope_bytes),
+            runtime,
+            provided_prior_path=prior_path,
+        )
+        return module._result(context)
+
+    return run
+
+
+def _qualify_mesh_binding(
+    repo_root: Path,
+    *,
+    runner: Callable[[Path], Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    observed = dict((runner or _load_mesh_binding_validator())(repo_root))
+    required = {
+        "status": "valid",
+        "schema_version": "dad.task_local_agent_mesh_binding_envelope.v2",
+        "binding_id": "dad:agent-mesh-binding:dad-high-value-recovery",
+        "revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v2",
+        "phase": "preflight",
+        "core_phase": "planning",
+        "core_status": "planned",
+        "audit_status": "pass",
+        "changed_dimensions": [],
+        "planning_allowed": True,
+        "audit_prerequisite_satisfied": True,
+        "execution_gate": EXPECTED_MESH_BINDING_GATE,
+        "h010_qualification_gate": EXPECTED_MESH_BINDING_GATE,
+        "execution_authorized": False,
+        "h010_qualification_authority": False,
+        "human_gate_required": True,
+        "mutation_performed": False,
+    }
+    for key, expected in required.items():
+        if observed.get(key) != expected:
+            raise ValueError(f"mesh binding qualification mismatch: {key}")
+    manifest_digest = observed.get("manifest_digest")
+    if not (
+        isinstance(manifest_digest, str)
+        and len(manifest_digest) == 71
+        and manifest_digest.startswith("sha256:")
+    ):
+        raise ValueError("mesh binding qualification lacks a valid manifest digest")
+    return observed
 
 
 def _derive_atomic_receipt_evidence(
@@ -236,6 +380,7 @@ def build_execution_evidence_snapshot(
     source_revision: str = "uncommitted-candidate",
     pre_parent_reconciliation: Mapping[str, Any] | None = None,
     as_of: datetime | None = None,
+    _mesh_binding_runner: Callable[[Path], Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build a content-bound, read-only snapshot; errors become blocking evidence."""
 
@@ -260,6 +405,22 @@ def build_execution_evidence_snapshot(
     terminal_route: dict[str, Any] = {}
     atomic_case_binding: dict[str, Any] = {}
     atomic_case_outcomes: list[dict[str, Any]] = []
+    mesh_binding_qualification: dict[str, Any] = {}
+    try:
+        mesh_binding_qualification = _qualify_mesh_binding(
+            repo_root, runner=_mesh_binding_runner
+        )
+    except Exception as exc:
+        mesh_binding_qualification = {
+            "status": "invalid",
+            "reason": f"{type(exc).__name__}: {exc}",
+            "execution_authorized": False,
+            "h010_qualification_authority": False,
+            "mutation_performed": False,
+        }
+        verification_errors.append(
+            f"mesh-binding-qualification-invalid:{type(exc).__name__}:{exc}"
+        )
     try:
         checker = _load_receipt_checker(repo_root)
         dependencies, dependency_errors = checker.resolve_dependency_receipts(
@@ -449,6 +610,7 @@ def build_execution_evidence_snapshot(
         "resolved_input_digests": resolved_inputs,
         "dependency_receipts": dependencies,
         "qualification_evidence": qualifications,
+        "mesh_binding_qualification": mesh_binding_qualification,
         "durability_verifier_digest": file_digest(verifier_path),
         "adapter_revision": revision,
         "observed_paths": [],
@@ -566,6 +728,7 @@ def prepare_dry_run(
     authority_attestation_paths: Iterable[Path] = (),
     pre_parent_reconciliation: Mapping[str, Any] | None = None,
     as_of: datetime | None = None,
+    _mesh_binding_runner: Callable[[Path], Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     observed = _now(as_of)
     if pre_parent_reconciliation is not None and job_id not in COHORT_PARENT_IDS:
@@ -589,6 +752,7 @@ def prepare_dry_run(
         source_revision=source_revision,
         pre_parent_reconciliation=pre_parent_reconciliation,
         as_of=observed,
+        _mesh_binding_runner=_mesh_binding_runner,
     )
     try:
         projection = load_execution_control(repo_root, as_of=observed, attestations=attestations)
@@ -732,6 +896,8 @@ __all__ = [
     "assert_no_execution_effect",
     "build_execution_evidence_snapshot",
     "build_local_host_snapshot",
+    "_load_mesh_binding_validator",
+    "_qualify_mesh_binding",
     "_load_authority_attestations",
     "_load_pre_parent_reconciliation",
     "normalize_codex_shell_receipt",

@@ -1,0 +1,35 @@
+{
+  "schema_version": "dad.task_local_agent_mesh_binding_envelope.v2",
+  "binding_id": "dad:agent-mesh-binding:dad-high-value-recovery",
+  "revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v1",
+  "supersedes_revision_id": null,
+  "phase": "preflight",
+  "status": "absent",
+  "changed_dimensions": [],
+  "core_binding": {
+    "ref": "agent-mesh.plan.v1.json",
+    "raw_digest": "sha256:7abe419666c465ac057e8f5ad03d3c6f94428ff1a80b873d08534f47b271f0e1",
+    "object_digest": "sha256:922b72fee8c72badc140e7de1e084755d9a97ed1ff8ac5a3f3616d0c9d926b56",
+    "mesh_id": "dad:agent-mesh:dad-high-value-recovery",
+    "task_id": "dad-high-value-recovery-v1",
+    "revision_id": "dad:agent-mesh-revision:dad-high-value-recovery:v7",
+    "phase": "execution",
+    "status": "blocked"
+  },
+  "audit_binding": {
+    "ref": null,
+    "raw_digest": null,
+    "object_digest": null,
+    "audit_id": null,
+    "revision_id": null
+  },
+  "prior_binding": null,
+  "authority": {
+    "source_authority": "The DAD repository, frozen R7 core, exact R8 authorization, and named human gates retain authority.",
+    "execution_authority": false,
+    "h010_qualification_authority": false,
+    "human_gate_required": true,
+    "runtime_dispatch_authority": "none"
+  },
+  "manifest_digest": "sha256:3844b36b56abc87433dbff172361fb913cb333188d193e6fcf3606fe6e9a31ad"
+}

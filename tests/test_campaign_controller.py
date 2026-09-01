@@ -70,6 +70,30 @@ def _manifest() -> dict:
     return load_campaign_manifest(CAMPAIGN)
 
 
+def _valid_mesh_binding_result() -> dict:
+    gate = "audit_prerequisite_only_other_gates_unverified"
+    return {
+        "status": "valid",
+        "schema_version": "dad.task_local_agent_mesh_binding_envelope.v2",
+        "binding_id": "dad:agent-mesh-binding:dad-high-value-recovery",
+        "revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v2",
+        "phase": "preflight",
+        "core_phase": "planning",
+        "core_status": "planned",
+        "audit_status": "pass",
+        "changed_dimensions": [],
+        "manifest_digest": "sha256:" + "1" * 64,
+        "planning_allowed": True,
+        "audit_prerequisite_satisfied": True,
+        "execution_gate": gate,
+        "h010_qualification_gate": gate,
+        "execution_authorized": False,
+        "h010_qualification_authority": False,
+        "human_gate_required": True,
+        "mutation_performed": False,
+    }
+
+
 def _observed_source_revision(manifest: dict) -> str:
     return canonical_digest(
         {
@@ -336,11 +360,21 @@ def _positive_state(manifest: dict, authorization: dict, now: datetime) -> dict:
     return state
 
 
-def test_revision7_live_qualification_remains_blocked_pending_fresh_evidence() -> None:
+def test_prior_revision_qualification_remains_blocked_pending_fresh_evidence() -> None:
     manifest = _manifest()
     now = datetime(2026, 8, 23, 12, 0, tzinfo=timezone.utc)
     authorization = _authorization(manifest, now)
     state = _positive_state(manifest, authorization, now)
+    for row in state["evidence_snapshot"]["qualification_evidence"].values():
+        row["campaign_revision"] = "7-atomic-terminal-navigation-candidate-20260826"
+    snapshot_material = {
+        key: value
+        for key, value in state["evidence_snapshot"].items()
+        if key != "snapshot_digest"
+    }
+    state["evidence_snapshot"]["snapshot_digest"] = evidence_snapshot_digest(
+        snapshot_material
+    )
     result = build_campaign_dry_run(
         ROOT,
         manifest,
@@ -1437,6 +1471,85 @@ def test_adapter_rejects_modified_verifier_before_top_level_execution(
     with pytest.raises(ValueError, match="verifier digest mismatch"):
         shell_adapter._load_receipt_checker(tmp_path)
     assert not marker.exists()
+
+
+def test_mesh_binding_fixture_is_private_non_authorizing_and_exact() -> None:
+    result = shell_adapter._qualify_mesh_binding(
+        ROOT, runner=lambda _root: _valid_mesh_binding_result()
+    )
+    assert result["status"] == "valid"
+    assert result["execution_gate"] == (
+        "audit_prerequisite_only_other_gates_unverified"
+    )
+    assert result["execution_authorized"] is False
+    assert result["h010_qualification_authority"] is False
+    assert result["mutation_performed"] is False
+
+
+def test_modified_mesh_validator_is_rejected_before_marker_execution(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    validator = tmp_path / "validate_agent_mesh_binding_envelope_v2.py"
+    marker = tmp_path / "mesh-validator-executed.txt"
+    validator.write_text(
+        "from pathlib import Path\n"
+        f"Path({str(marker)!r}).write_text('executed', encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(shell_adapter, "MESH_BINDING_VALIDATOR_PATH", validator)
+    with pytest.raises(ValueError, match="mesh binding validator digest mismatch"):
+        shell_adapter._load_mesh_binding_validator()
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "live validator missing",
+        "top-level validator digest mismatch",
+        "embedded dependency pin mismatch",
+    ],
+)
+def test_mesh_binding_loader_failures_block_with_zero_effects(failure: str) -> None:
+    def reject(_root: Path) -> dict:
+        raise ValueError(failure)
+
+    evidence = build_execution_evidence_snapshot(
+        ROOT,
+        _manifest(),
+        "J-100",
+        DECISION_RELATIVE,
+        _mesh_binding_runner=reject,
+    )
+    assert (
+        f"mesh-binding-qualification-invalid:ValueError:{failure}"
+        in evidence["verification_errors"]
+    )
+    result = prepare_dry_run(
+        ROOT,
+        CAMPAIGN,
+        DECISION_RELATIVE,
+        job_id="J-100",
+        _mesh_binding_runner=reject,
+    )
+    assert result["status"] == "blocked"
+    assert "evidence_snapshot_verification_failed" in result["packet"]["readiness"][
+        "reason_codes"
+    ]
+    assert result["execution_authorized"] is False
+    assert result["dispatch_allowed"] is False
+    assert set(result["effects"].values()) == {0}
+
+
+def test_live_mesh_binding_validator_accepts_exact_repository_candidate() -> None:
+    if not shell_adapter.MESH_BINDING_VALIDATOR_PATH.is_file():
+        pytest.skip("the pinned live personal mesh validator is not installed")
+    result = shell_adapter._qualify_mesh_binding(ROOT)
+    assert result["status"] == "valid"
+    assert result["audit_status"] == "pass"
+    assert result["execution_authorized"] is False
+    assert result["h010_qualification_authority"] is False
+    assert "digital_asset_directory._verified_dad_mesh_binding_validator" not in sys.modules
 
 
 @pytest.mark.parametrize(

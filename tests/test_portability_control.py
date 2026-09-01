@@ -284,9 +284,9 @@ def test_campaign_bridge_core_and_adapter_are_revision_bound_and_host_decoupled(
         for card in registry["cards"]
         if card["artifact_id"] == "adapter:campaign-codex-shell-inert"
     )
-    assert core["revision_id"].endswith(":0.3.2")
-    assert adapter["revision_id"].endswith(":0.3.2")
-    assert shell_adapter.revision == "dad-campaign-codex-shell-adapter:0.3.2-prelaunch"
+    assert core["revision_id"].endswith(":0.3.3")
+    assert adapter["revision_id"].endswith(":0.3.3")
+    assert shell_adapter.revision == "dad-campaign-codex-shell-adapter:0.3.3-prelaunch"
     assert shell_adapter.revision == manifest["execution"]["adapter"]["revision"]
     assert adapter["core_revision_id"] == core["revision_id"]
     assert core["adapter_revision_ids"] == [adapter["revision_id"]]
@@ -298,6 +298,7 @@ def test_campaign_bridge_core_and_adapter_are_revision_bound_and_host_decoupled(
         "explicit_repository_local_attestations": True,
         "ed25519_backend_required_for_positive_fold": True,
         "intent_continuity_host_gate_required": False,
+        "live_mesh_binding_validator_required": True,
         "launch_available": False,
         "execution_authorized": False,
     }
@@ -316,7 +317,10 @@ def test_campaign_bridge_core_and_adapter_are_revision_bound_and_host_decoupled(
         ROOT, adapter
     )
     assert adapter["adapter_interface_digest"] == (
-        "sha256:f55e2ca0f8c3226ce50bf79d6ce6e13f563dd96786b0ea585fccc4c397199662"
+        "sha256:26c55fc36a2260f9fae4fefb913c2f3c1b413040a8b71cde56674875ab4c65ab"
+    )
+    assert shell_adapter.MESH_BINDING_VALIDATOR_DIGEST == (
+        "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9"
     )
     assert adapter["preserved_contract_digests"] == core["contract_digests"]
     assert core["candidate_only"] is True
@@ -706,4 +710,3 @@ def test_intent_continuity_core_and_adapter_bind_current_sources() -> None:
         ROOT, adapter
     )
     assert adapter["adapter_interface_digest"] == "sha256:31663336b3f1917a81ce341b751392cae741aed6e9da2a86a9869c80759da628"
-

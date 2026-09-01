@@ -1,0 +1,37 @@
+{
+  "schema_version": "dad.campaign.role_qualification.v1",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "status": "qualified_candidate",
+  "qualified_at": "2026-08-30T18:21:10Z",
+  "expires_at": "2026-11-19T23:59:59-05:00",
+  "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+  "qualification_method": "deterministic_contract_mesh_and_boundary_review",
+  "limitations": [
+    "Qualification is revision-bound candidate evidence, not a capability score.",
+    "A valid revision-8 mesh binding satisfies only its audit prerequisite and does not authorize H-010, J-100, campaign execution, external effects, or publication."
+  ],
+  "revalidation_triggers": [
+    "campaign revision, manifest digest, mesh binding, or qualification source change",
+    "role contract, source digest, adapter revision, authority, privacy, effect, runtime, or validator change",
+    "qualification expiry or independent-review challenge"
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This role qualification is local revision-8 prelaunch evidence only. It grants neither H-010 qualification authority nor campaign execution and cannot authorize any external, Git, GitHub, deployment, downstream, automation, cleanup, or launch effect.",
+  "role": "ci-stability-observer",
+  "profile_id": "campaign-role:ci-stability-observer:r8",
+  "qualified_revision_id": "campaign-role-revision:ci-stability-observer:r8",
+  "capabilities": [
+    "read-only scheduled-run observation",
+    "four-window reconciliation",
+    "missing, skipped, or cancelled fail-closed classification"
+  ],
+  "source_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "docs/campaigns/dad-high-value-recovery/02_CI_AND_ENFORCEMENT_RECOVERY.md": "sha256:cfc67c4c12832742cfd2db6e84b1e7c1cd93769bf2a62bfeb02bdc9a09a44a7d",
+    "docs/campaigns/dad-high-value-recovery/jobs/J-215_OBSERVE_FOUR_WEEK_CI_STABILITY.md": "sha256:d233cfc900e4ec3864f95e2ef452a3932e2bd20f17158fdedc314bbf59bb027d"
+  }
+}

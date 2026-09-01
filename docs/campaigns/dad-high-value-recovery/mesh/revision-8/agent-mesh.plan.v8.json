@@ -1,0 +1,450 @@
+{
+  "schema_version": "dad.task_local_agent_mesh_manifest.v1",
+  "mesh_id": "dad:agent-mesh:dad-high-value-recovery",
+  "task_id": "dad-high-value-recovery-v1",
+  "revision_id": "dad:agent-mesh-revision:dad-high-value-recovery:v8",
+  "phase": "planning",
+  "status": "planned",
+  "source_snapshot_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "authority": {
+    "source_authority": "The DAD repository, AGENTS.md, global workspace lifecycle policy, source-repository contracts, and named human decisions retain authority.",
+    "execution_authority": false,
+    "human_gate_required": true
+  },
+  "max_delegation_depth": 1,
+  "writer_role_id": "bounded-writer",
+  "checker_role_id": "independent-checker",
+  "non_overlap_statement": "Only bounded-writer carries the v1 writer relation for one separately authorized campaign job. Campaign-navigation-writer remains a temporally separate specialist behind its own future lease. Mesh-meta-checker reviews each other role across the finite audit topology; independent-checker reviews mesh-meta-checker and remains the sole v1 top-level checker. Neither checker may edit producer outputs, navigation state, or the other's evidence.",
+  "roles": [
+    {
+      "role_id": "campaign-controller",
+      "why_needed": "A resumable campaign needs deterministic dependency, lease, budget, stop, and receipt control separate from implementation.",
+      "mission": "Validate the current manifest, atomic case bindings, cohort closure, terminal route, producer/checker records, navigation receipt, and exact execution-control evidence; project only blocked or ready-manual candidates and never dispatch or write navigation state.",
+      "inputs": [
+        "approved campaign manifest revision",
+        "exact current execution-authorization receipt",
+        "accepted job and checker receipts",
+        "current source and dependency digests",
+        "exact atomic case-binding table and cohort-closure digests",
+        "selected terminal dependency route and accepted producer/checker records",
+        "immutable navigation receipt when a successor requires one"
+      ],
+      "dependencies": [
+        "human-owner"
+      ],
+      "authority": "Prelaunch bridge and adapter are read-only, non-writing, and non-dispatching. They may project a validated terminal route and navigation requirement only. Any future 07, handoff, conditional 08, or navigation-receipt write requires the separately leased campaign-navigation-writer and exact human authority.",
+      "model_effort_class": "deterministic",
+      "writer_checker_relation": "specialist",
+      "acceptance_conditions": [
+        "No ready-manual candidate exists without exact current digests, authority, lease, heartbeat, reconciliation, budgets, qualifications, paths, effects, and checker.",
+        "Every stop releases leases and preserves receipts.",
+        "No atomic child is projected without one unique case binding, one unique envelope, and the exact binding-table digest.",
+        "No J-600 route or successor is projected without complete cohort closure, a passing independent checker record, and an accepted immutable navigation receipt when required."
+      ],
+      "stop_conditions": [
+        "Launch receipt is absent or expired.",
+        "Any digest, scope, authority, budget, binding, closure, checker, route, navigation, or evidence gate is stale or inconclusive."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "bounded-writer",
+          "independent-checker",
+          "campaign-navigation-writer"
+        ],
+        "deliverables": [
+          "exact job lease and input bundle",
+          "accepted dependency receipts",
+          "stop and budget state",
+          "validated terminal-route and navigation projection"
+        ],
+        "readiness_conditions": [
+          "Exact campaign/job execution-authorization receipt is current.",
+          "Static manifest and mesh validation pass."
+        ]
+      }
+    },
+    {
+      "role_id": "human-owner",
+      "why_needed": "The campaign contains launch, external-state, lifecycle, privacy, pilot, and scale-or-shrink decisions that cannot be delegated.",
+      "mission": "Resolve H-001 through H-010, approve only exact effects, review exceptions, and sign the terminal lifecycle decision.",
+      "inputs": [
+        "campaign charter",
+        "independent findings",
+        "privacy-safe evidence and counterevidence",
+        "exact proposed effect receipts"
+      ],
+      "dependencies": [],
+      "authority": "May approve or reject exact campaign decisions; no standing blanket approval is represented by this role.",
+      "model_effort_class": "frontier_manual",
+      "writer_checker_relation": "specialist",
+      "acceptance_conditions": [
+        "Every approval names scope, effects, expiry, rollback, and prohibited effects.",
+        "Terminal decision addresses counterevidence, cost, attention, safety, and unknowns."
+      ],
+      "stop_conditions": [
+        "Evidence is incomplete or authority is ambiguous.",
+        "A requested effect exceeds the presented receipt."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "campaign-controller",
+          "independent-checker"
+        ],
+        "deliverables": [
+          "signed exact decision receipts",
+          "decision rationale and expiry"
+        ],
+        "readiness_conditions": [
+          "Independent evidence is available.",
+          "The exact manifest/effect revision is identified."
+        ]
+      }
+    },
+    {
+      "role_id": "bounded-writer",
+      "why_needed": "One accountable writer prevents overlapping changes and keeps each recovery job reversible.",
+      "mission": "Implement exactly one approved parent job or one in-memory-materialized atomic child packet, write only its exact output scope, run focused deterministic checks, and hand immutable producer-attempt evidence to the checker.",
+      "inputs": [
+        "exact current job packet and lease",
+        "accepted dependency receipts",
+        "pinned source inputs",
+        "approved write paths and stop conditions",
+        "exact case-binding-table digest for an atomic child",
+        "selected predecessor route digest for J-600 when applicable"
+      ],
+      "dependencies": [
+        "campaign-controller"
+      ],
+      "authority": "May edit only the current job's exact approved repository paths. An atomic child may write only its unique case envelope. It cannot write parent aggregates, 07, handoff, 08, the navigation-receipt root, controller state, checker records, or external/destructive effects.",
+      "model_effort_class": "medium",
+      "writer_checker_relation": "writer",
+      "acceptance_conditions": [
+        "Diff stays within the current lease.",
+        "Focused checks run and raw results are handed off without self-approving value.",
+        "Producer-attempt material is canonically digested before checker fields and binds case, closure, route, budgets, effects, outputs, and affected paths."
+      ],
+      "stop_conditions": [
+        "Scope, source, dependency, authority, privacy, or write set changes.",
+        "Original attempt plus one repair is exhausted.",
+        "A case is duplicate, rebound, skipped, reordered after outcome, stale, or unbound.",
+        "The requested scope includes a parent aggregate or any navigation-writer path."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "independent-checker",
+          "campaign-controller"
+        ],
+        "deliverables": [
+          "bounded diff or generated report",
+          "commands and raw results",
+          "limitations, unknowns, and rollback"
+        ],
+        "readiness_conditions": [
+          "Writer checks completed.",
+          "All outputs and unexpected changes are disclosed."
+        ]
+      }
+    },
+    {
+      "role_id": "campaign-navigation-writer",
+      "why_needed": "Terminal campaign navigation must be applied by a task-local, separately leased actor after accepted predecessor closure instead of being smuggled into the inert controller or a job writer.",
+      "mission": "Under a separate future Portfolio lease, apply only the exact validated navigation projection to 07 and handoff, apply 08 only after a signed J-600 decision, and emit one immutable route-bound navigation receipt.",
+      "inputs": [
+        "accepted predecessor producer receipt and independent checker record",
+        "complete cohort-closure artifact and digest",
+        "validated terminal dependency route and permitted decisions",
+        "exact human approval and separate Portfolio lease",
+        "controller-produced navigation projection"
+      ],
+      "dependencies": [
+        "campaign-controller",
+        "human-owner",
+        "independent-checker"
+      ],
+      "authority": "No current execution authority. A future exact lease may cover only docs/campaigns/dad-high-value-recovery/07_EVIDENCE_INDEX.md, docs/campaigns/dad-high-value-recovery/handoff.md, conditional signed-J-600 docs/campaigns/dad-high-value-recovery/08_SUPERSESSION_AND_ARCHIVE_MAP.md, and one immutable receipt under docs/campaigns/dad-high-value-recovery/checks/evidence/navigation/. It cannot dispatch, implement jobs, alter evidence, or infer launch authority.",
+      "model_effort_class": "deterministic",
+      "writer_checker_relation": "specialist",
+      "acceptance_conditions": [
+        "The projection binds route ID, predecessor and closure digests, producer/checker acceptance, permitted decisions, navigation receipt digest, and exact paths.",
+        "07 and handoff reflect only the accepted terminal route; 08 remains untouched without the separately signed J-600 decision.",
+        "The immutable navigation receipt is independently consumable and no job-writer or controller path was used."
+      ],
+      "stop_conditions": [
+        "The separate lease or exact human approval is absent, expired, stale, or mismatched.",
+        "Closure is partial, checker disposition is not pass, route material is stale, or the projection requests any undeclared path.",
+        "This prelaunch repair is the active authority; it grants no navigation write."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "campaign-controller",
+          "independent-checker",
+          "human-owner"
+        ],
+        "deliverables": [
+          "exact navigation delta",
+          "immutable route-bound navigation receipt",
+          "limitations and stop evidence"
+        ],
+        "readiness_conditions": [
+          "Every predecessor, closure, checker, route, approval, lease, and path binding is current.",
+          "The job-writer lease is closed and no overlapping writer scope exists."
+        ]
+      }
+    },
+    {
+      "role_id": "independent-checker",
+      "why_needed": "DAD's core audit problem is false confidence; material work and value claims require a distinct evaluator.",
+      "mission": "Verify job acceptance, exact producer-attempt digest, separate checker record, case and closure reconciliation, terminal route, navigation receipt, authority, privacy, regression, independence, and counterevidence without editing producer outputs.",
+      "inputs": [
+        "writer outputs and raw permitted evidence",
+        "job acceptance contract",
+        "source and dependency digests",
+        "gold standards and negative controls",
+        "canonical producer-attempt material and claimed digest",
+        "case-binding, cohort-closure, terminal-route, and navigation-receipt evidence"
+      ],
+      "dependencies": [
+        "bounded-writer"
+      ],
+      "authority": "Read-only review of producer and navigation scope and evidence. Its separate checker record may be persisted only through the declared checker-evidence path by an authorized receipt mechanism; it cannot edit producer material, create circular self-approval, or authorize human/external effects.",
+      "model_effort_class": "high",
+      "writer_checker_relation": "checker",
+      "acceptance_conditions": [
+        "Every gate receives one of the five declared result semantics with evidence.",
+        "False green, missing coverage, self-checking, stale or circular checker records, selective evidence, incomplete closure, and route mismatch are tested.",
+        "A pass means the producer evidence is faithfully bound and accepted; it does not mean the measured business outcome is favorable."
+      ],
+      "stop_conditions": [
+        "Checker is the writer or shares disqualifying outcome knowledge.",
+        "Evidence is stale, incomplete, private beyond scope, or irreconcilable.",
+        "Producer-attempt digest, checker identity, independence, disposition, or final receipt binding is missing, mismatched, challenged, self-authored, or circular."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "campaign-controller",
+          "human-owner"
+        ],
+        "deliverables": [
+          "independent gate receipt",
+          "findings, disagreements, counterevidence, and revalidation triggers"
+        ],
+        "readiness_conditions": [
+          "Raw permitted evidence and exact acceptance revision are available."
+        ]
+      }
+    },
+    {
+      "role_id": "mesh-meta-checker",
+      "why_needed": "Material mesh evolution needs one peer specialist that checks every non-meta role across a finite, explicit completeness topology.",
+      "mission": "Review each other revision-8 role for necessity, capability/domain fit, knowledge/tool fit, prompt/authority, independence/conflicts, and acceptance/stop conditions; surface only evidence-bound gaps.",
+      "inputs": [
+        "frozen revision-7 core",
+        "planned revision-8 core",
+        "exact scope snapshot",
+        "fresh role and checker evidence"
+      ],
+      "dependencies": [],
+      "authority": "Read-only peer review of the five non-meta roles. It is not the v1 top-level checker, cannot edit any producer or navigation output, and grants no H-010, dispatch, or execution authority.",
+      "model_effort_class": "high",
+      "writer_checker_relation": "specialist",
+      "acceptance_conditions": [
+        "Every non-meta role is assessed across all six required dimensions.",
+        "Missing-role candidates and material disagreements are explicit and evidence-bound.",
+        "No result is promoted beyond the audit prerequisite."
+      ],
+      "stop_conditions": [
+        "Scope, role, prompt, authority, source, runtime, provider, validator, or evidence changes.",
+        "Self-review, writer overlap, incomplete finite coverage, or stale evidence is detected."
+      ],
+      "handoff": {
+        "recipient_role_ids": [
+          "independent-checker",
+          "human-owner"
+        ],
+        "deliverables": [
+          "five non-meta role assessments",
+          "checker assignment and independence evidence",
+          "missing-role assessment and transition declaration"
+        ],
+        "readiness_conditions": [
+          "The exact R8 core and scope snapshot are immutable for this audit.",
+          "The independent checker is distinct and receives raw permitted evidence."
+        ]
+      }
+    }
+  ],
+  "proof_obligations": [
+    {
+      "obligation_id": "bounded-change",
+      "description": "Prove each writer stayed inside the approved exact write set and preserved unrelated user changes.",
+      "evidence_required": [
+        "final diff and path inventory",
+        "worktree status before and after",
+        "independent scope receipt"
+      ],
+      "owner_role_id": "bounded-writer",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    },
+    {
+      "obligation_id": "truthful-enforcement",
+      "description": "Prove missing, failed, skipped, stale, cancelled, contradictory, or unavailable required evidence cannot render green.",
+      "evidence_required": [
+        "negative-control fixtures",
+        "deliberate remote required-check failure",
+        "protection and scheduled-run evidence"
+      ],
+      "owner_role_id": "bounded-writer",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    },
+    {
+      "obligation_id": "value-spine-integrity",
+      "description": "Prove counted outcomes join recommendation revision through adoption, independent validation, and lifecycle decision.",
+      "evidence_required": [
+        "positive and negative end-to-end fixtures",
+        "legacy reconciliation and raw zero-write proof",
+        "yield semantic parity"
+      ],
+      "owner_role_id": "bounded-writer",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    },
+    {
+      "obligation_id": "pilot-validity",
+      "description": "Prove pilot protocols were frozen, real cases reconciled, synthetic evidence excluded, and producer/checker independence preserved.",
+      "evidence_required": [
+        "frozen protocol and case digests",
+        "atomic case receipts and reconciliation",
+        "human calibration and counterevidence"
+      ],
+      "owner_role_id": "campaign-controller",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    },
+    {
+      "obligation_id": "decision-integrity",
+      "description": "Prove the terminal decision follows frozen thresholds or labels an explicit exception and performs no follow-on effect.",
+      "evidence_required": [
+        "scale-or-shrink memo and machine decision",
+        "component disposition map",
+        "signed human receipt and postflight/worktree disposition"
+      ],
+      "owner_role_id": "human-owner",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    },
+    {
+      "obligation_id": "terminal-navigation-integrity",
+      "description": "Prove terminal stop branches close every started or withdrawn atomic slot, select exactly one allowed predecessor route, and keep actual navigation behind a separate non-overlapping writer lease and immutable accepted receipt.",
+      "evidence_required": [
+        "complete cohort-closure artifact and exact partition proof",
+        "producer-attempt digest and separate passing checker record",
+        "terminal-route projection and immutable navigation receipt",
+        "before/after path inventory proving job writers and controller did not write navigation state"
+      ],
+      "owner_role_id": "campaign-navigation-writer",
+      "checker_role_id": "independent-checker",
+      "status": "pending"
+    }
+  ],
+  "unresolved_decisions": [
+    {
+      "decision_id": "activation-revision",
+      "summary": "A new exact H-010 and execution authorization are required for revision 8-mesh-completeness-binding-candidate-20260829; the passing mesh audit is prerequisite-only.",
+      "owner_role_id": "human-owner",
+      "blocking": true,
+      "status": "open"
+    },
+    {
+      "decision_id": "revision-8-publication",
+      "summary": "Revision-8 files remain an unstaged local candidate and require separate staging, commit, push, and PR-update authority.",
+      "owner_role_id": "human-owner",
+      "blocking": true,
+      "status": "open"
+    },
+    {
+      "decision_id": "independent-launch-review",
+      "summary": "A fresh independent checker must accept the exact revision-8 prelaunch candidate after every required validator and inert qualification passes.",
+      "owner_role_id": "human-owner",
+      "blocking": true,
+      "status": "open"
+    }
+  ],
+  "manifest_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582",
+  "supersedes_revision_id": "dad:agent-mesh-revision:dad-high-value-recovery:v7",
+  "reconciliations": [
+    {
+      "prior_role_id": "campaign-controller",
+      "disposition": "reused",
+      "current_role_ids": [
+        "campaign-controller"
+      ],
+      "reason": "The inert controller remains projection-only and now treats the exact passing mesh-binding prerequisite as one additional fail-closed qualification input.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json"
+      ],
+      "material_drift": false
+    },
+    {
+      "prior_role_id": "human-owner",
+      "disposition": "reused",
+      "current_role_ids": [
+        "human-owner"
+      ],
+      "reason": "H-001 through H-009 remain selected. H-010 is still superseded and must be separately issued for the exact revision-8 candidate.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json"
+      ],
+      "material_drift": false
+    },
+    {
+      "prior_role_id": "bounded-writer",
+      "disposition": "reused",
+      "current_role_ids": [
+        "bounded-writer"
+      ],
+      "reason": "The sole v1 writer contract and exact one-job path boundary are unchanged; no campaign job is leased.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json"
+      ],
+      "material_drift": false
+    },
+    {
+      "prior_role_id": "campaign-navigation-writer",
+      "disposition": "reused",
+      "current_role_ids": [
+        "campaign-navigation-writer"
+      ],
+      "reason": "The separate navigation specialist, future-lease boundary, and protected path set remain unchanged.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json"
+      ],
+      "material_drift": false
+    },
+    {
+      "prior_role_id": "independent-checker",
+      "disposition": "reused",
+      "current_role_ids": [
+        "independent-checker"
+      ],
+      "reason": "The sole v1 top-level checker remains read-only and additionally reviews the new meta-checker and integrated outcome.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json"
+      ],
+      "material_drift": false
+    },
+    {
+      "disposition": "added",
+      "current_role_ids": [
+        "mesh-meta-checker"
+      ],
+      "reason": "Add one peer meta-checker to cover each other role across the finite six-dimension topology while preserving independent-checker as the sole v1 top-level checker.",
+      "evidence_refs": [
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/evidence/v1/role-mesh-meta-checker.json",
+        "docs/campaigns/dad-high-value-recovery/mesh/revision-8/evidence/v1/meta-checker-independence.json"
+      ],
+      "material_drift": true
+    }
+  ]
+}

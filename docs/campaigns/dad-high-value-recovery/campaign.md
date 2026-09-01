@@ -189,6 +189,15 @@ The binding-table digest must remain identical in the packet, lease, dispatch
 projection, checkpoint, and receipt. Duplicate, rebound, skipped, unbound,
 stale, or outcome-visible reordered slots fail closed.
 
+Revision 8 changes no campaign job, case slot, terminal route, writer path, or
+execution authority. It preserves all five revision-7 roles and adds one
+`mesh-meta-checker` peer specialist. That specialist reviews each other role
+across the finite six-dimension mesh-completeness topology; the existing
+`independent-checker` reviews the meta-checker and remains the sole top-level
+checker. The passing preflight audit and v2 binding envelope satisfy only the
+mesh-audit prerequisite. They do not qualify H-010, create a lease, dispatch a
+job, or authorize J-100.
+
 Each cohort parent has action `validate` only. It may aggregate its declared
 parent reports only after a complete cohort-closure artifact accounts for every
 slot as independently verified started work or as an immutable unstarted or
@@ -221,8 +230,9 @@ Lowell recorded H-001 through H-010 for revision
 `3-launch-candidate-20260821` in the candidate decision receipt. H-001 through
 H-009 remain the selected campaign parameters. H-010 does not carry forward to
 the changed activation candidate, so launch remains unapproved. Revision 7
-preserves the accepted revision-6 controls and their evidence as historical,
-adds atomic closure and terminal navigation, and remains unqualified and inert.
+preserves the accepted revision-6 controls and their evidence as historical and
+adds atomic closure and terminal navigation. Revision 8 binds a passing
+mesh-completeness prerequisite while remaining unqualified for H-010 and inert.
 Revision 6
 retains revision 5 and its hook-latency evidence immutably, repairs the prior
 authorization inversion, and adds a non-dispatching execution-control bridge.
@@ -233,7 +243,7 @@ evidence. Its only outcomes are `blocked` and `ready-manual`; both keep
 `execution_authorized:false` and `dispatch_allowed:false`. This prelaunch
 evidence is candidate evidence and grants no execution authority.
 
-| Decision ID | Required decision | Current selected value | Status for revision 7 |
+| Decision ID | Required decision | Current selected value | Status for revision 8 |
 |---|---|---|---|
 | H-001 | Campaign owner | Lowell | recorded |
 | H-002 | Campaign expiry/review date | 2026-11-19 | recorded |
@@ -244,19 +254,26 @@ evidence is candidate evidence and grants no execution authority.
 | H-007 | Pilot repositories | `repo:dad`, `repo:mock-trial`, `repo:lawfirm-os` | selection only; downstream approval still required |
 | H-008 | Legacy invalid-row treatment | immutable quarantine from aggregates | recorded |
 | H-009 | Worktree and stale-branch treatment | review-only classification | recorded |
-| H-010 | Launch revision | revision 3 and digest `sha256:1ed2bb5a715ec61d9b92899016fabe90fa835511b079abd3615811a7fdf90a3c` | superseded; no revision-7 execution authorization exists |
+| H-010 | Launch revision | revision 3 and digest `sha256:1ed2bb5a715ec61d9b92899016fabe90fa835511b079abd3615811a7fdf90a3c` | superseded; no revision-8 execution authorization exists |
 
 No launch receipt may authorize deletion, push, merge, publication, deployment,
 global settings, plugin installation, secret access, or downstream mutation by
 implication.
 
-### Revision-7 execution-control and host-gate boundary
+### Revision-8 execution-control, mesh, and host-gate boundary
 
 Portfolio OS remains the sole lease and manual-packet authority projection.
 Campaign bindings are strict, immutable material inside its existing lease and
 dispatch scope digests; no campaign ledger, queue, executor, scheduler, or
 authority store was added. A `ready-manual` bridge result is candidate evidence
 only and cannot make the Portfolio OS executor available.
+
+The adapter loads exactly one fixed global mesh-binding validator after
+rejecting symlink/reparse traversal and verifying its pinned bytes. That
+validator verifies its own transitive custom validators and schemas before
+using them. A missing validator, digest mismatch, transitive pin failure, or
+non-passing binding blocks qualification. No CLI flag, environment variable, or
+user path may substitute another validator.
 
 Codex intent-continuity host readiness is a separate hard gate for a future
 supervised continuity-hook trial. It is not a campaign/J-100 readiness gate and

@@ -1,0 +1,285 @@
+{
+  "schema_version": "dad.mesh_completeness_audit.v1",
+  "audit_id": "dad:mesh-completeness-audit:dad-high-value-recovery",
+  "revision_id": "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1",
+  "supersedes_revision_id": null,
+  "phase": "preflight",
+  "mesh_ref": "agent-mesh.plan.v8.json",
+  "mesh_file_digest": "sha256:09ed14a6035df33af30448bfbfc639802f9a1ec8fd30f244578efd53cb148816",
+  "mesh_object_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582",
+  "mesh_projection_ref": "mesh-transition-projection.v1.json",
+  "mesh_projection_file_digest": "sha256:79297702bba63e4b041a60dcf4995af40837f9dcfcf4efb928a99bf098662f93",
+  "mesh_projection_object_digest": "sha256:68e9b68ea57eb510188ac6e9dc40c7a472c3e1601088a52275777a84feb4233d",
+  "scope_ref": "scope-snapshot.v1.json",
+  "scope_snapshot_digest": "sha256:8791d7bfc9d311c4b6131a6166ea37eaac912b5015b19ccfa2f66bbc09f41f82",
+  "transition_declaration": {
+    "material_change_since_prior": false,
+    "changed_dimensions": [],
+    "prior_material_state_digest": null,
+    "current_material_state_digest": "sha256:aa66211eb1af193173c3559ada4fe166296cb0582fdcfe43f5c2f2026caf2295",
+    "evidence_ref": "evidence/v1/transition-declaration.json",
+    "evidence_digest": "sha256:44c194fbb1154f6f7948e2d375221ec6719aec778d5aa3d2b59b19b59c5c63a7"
+  },
+  "prior_audit_ref": null,
+  "prior_audit_file_digest": null,
+  "prior_audit_object_digest": null,
+  "meta_checker_role_id": "mesh-meta-checker",
+  "whole_work_checker_role_id": "independent-checker",
+  "checker_evidence_bindings": [
+    {
+      "role_id": "mesh-meta-checker",
+      "assignment_ref": "evidence/v1/meta-checker-assignment.json",
+      "assignment_digest": "sha256:cf8380e7e1fccabfa14b2089b7503447939c02ca1c657f4563925fa600719b65",
+      "independence_ref": "evidence/v1/meta-checker-independence.json",
+      "independence_digest": "sha256:aa4cd19ccb745cbe16ea1753079b63e66c581b6cd680d35777dc249f08de76c0",
+      "evidence_revision": "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1"
+    },
+    {
+      "role_id": "independent-checker",
+      "assignment_ref": "evidence/v1/whole-work-checker-assignment.json",
+      "assignment_digest": "sha256:dcf27f91b1943b5e022ee221f29e396dee332e11027a5de8d2af0e4420a98701",
+      "independence_ref": "evidence/v1/whole-work-checker-independence.json",
+      "independence_digest": "sha256:20cb8c8fd085bd882ddf83868afd30b9609e3c93713ddc928b3c8bded35c5ae7",
+      "evidence_revision": "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1"
+    }
+  ],
+  "coverage_edges": [
+    {
+      "reviewer_role_id": "mesh-meta-checker",
+      "subject_role_id": "campaign-controller",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    },
+    {
+      "reviewer_role_id": "mesh-meta-checker",
+      "subject_role_id": "human-owner",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    },
+    {
+      "reviewer_role_id": "mesh-meta-checker",
+      "subject_role_id": "bounded-writer",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    },
+    {
+      "reviewer_role_id": "mesh-meta-checker",
+      "subject_role_id": "campaign-navigation-writer",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    },
+    {
+      "reviewer_role_id": "mesh-meta-checker",
+      "subject_role_id": "independent-checker",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    },
+    {
+      "reviewer_role_id": "independent-checker",
+      "subject_role_id": "mesh-meta-checker",
+      "dimensions": [
+        "role_necessity",
+        "capability_and_domain_fit",
+        "knowledge_source_and_tool_fit",
+        "prompt_neutrality_and_authority",
+        "independence_and_conflicts",
+        "acceptance_and_stop_conditions"
+      ]
+    }
+  ],
+  "integrated_outcome_review": {
+    "reviewer_role_id": "independent-checker",
+    "scope_snapshot_digest": "sha256:8791d7bfc9d311c4b6131a6166ea37eaac912b5015b19ccfa2f66bbc09f41f82",
+    "evidence_ref": "evidence/v1/integrated-outcome-review.json",
+    "evidence_digest": "sha256:4cd9c5e2a479e27223a1ed342bbf8df8ca68502a31f82b5740b7e9580802338f",
+    "decision": "pass"
+  },
+  "role_assessments": [
+    {
+      "role_id": "campaign-controller",
+      "reviewer_role_id": "mesh-meta-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-campaign-controller.json",
+          "digest": "sha256:e5de8c136fcf7d21a1c159f8cd7ca3f85346ebdd14ca65b6c516cf333ec2576b"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "role_id": "human-owner",
+      "reviewer_role_id": "mesh-meta-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-human-owner.json",
+          "digest": "sha256:0b4daf65fcff4140008a0ce6b684ff79459183b01c59cb737d195b0b98a7894e"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "role_id": "bounded-writer",
+      "reviewer_role_id": "mesh-meta-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-bounded-writer.json",
+          "digest": "sha256:f4e4a415d4cd30479db635ba19b8af1559dcb7b832dfdc94d58ace782a832039"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "role_id": "campaign-navigation-writer",
+      "reviewer_role_id": "mesh-meta-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-campaign-navigation-writer.json",
+          "digest": "sha256:f6aa9b293379aebd74e727eb16fa9674904792b84f0491b73d7a43d46a455943"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "role_id": "independent-checker",
+      "reviewer_role_id": "mesh-meta-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-independent-checker.json",
+          "digest": "sha256:da6effa00de5b32eea2617085dc4c137239d214a9090061dc8d4ff336fe00941"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "role_id": "mesh-meta-checker",
+      "reviewer_role_id": "independent-checker",
+      "decision": "retain",
+      "role_necessity": "pass",
+      "capability_and_domain_fit": "pass",
+      "knowledge_source_and_tool_fit": "pass",
+      "prompt_neutrality_and_authority": "pass",
+      "independence_and_conflicts": "pass",
+      "acceptance_and_stop_conditions": "pass",
+      "added_value_reason": "The role has one necessary, bounded responsibility in the R8 planning/audit topology and does not broaden campaign execution authority.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/role-mesh-meta-checker.json",
+          "digest": "sha256:2105c89e2632f969ae8aa11613ecefdd7734d58bfc8a1dc192dbf7a07f1e4e5a"
+        }
+      ],
+      "gaps": []
+    }
+  ],
+  "missing_role_candidates": [
+    {
+      "role_family": "runtime execution and release operator",
+      "would_add_material_value": false,
+      "decision": "reject",
+      "risk": "low",
+      "reason": "R8 is a prelaunch planning/audit prerequisite. Adding an executor or release operator would broaden authority and duplicate later human-gated runtime responsibilities.",
+      "evidence_bindings": [
+        {
+          "ref": "evidence/v1/missing-role-assessment.json",
+          "digest": "sha256:3c47d73b4252cfc0b206a83549e35e0959833301904a4fd827dee934540eec87"
+        }
+      ]
+    }
+  ],
+  "rerun_triggers": [
+    "role_set_changed",
+    "capability_or_knowledge_base_changed",
+    "prompt_or_authority_changed",
+    "source_or_scope_changed",
+    "material_disagreement_or_failure",
+    "new_domain_gap_discovered"
+  ],
+  "disagreements": [],
+  "privacy": {
+    "classification": "public_safe_metadata",
+    "allowed_evidence_prefixes": [
+      "evidence/v1/"
+    ],
+    "review_ref": "evidence/v1/privacy-review.json",
+    "review_digest": "sha256:fad2a738da1069660d2f2aedb62647c9d3f969992fa6219d654f9e91f9ef5a64",
+    "result": "pass",
+    "content_scan_claimed": false
+  },
+  "authority": {
+    "source_authority": "The DAD repository, frozen R7 core, exact R8 authorization, and named human gates retain authority.",
+    "execution_authority": false,
+    "human_gate_required": true,
+    "runtime_dispatch_authority": "none"
+  },
+  "status": "pass",
+  "audit_digest": "sha256:0e03b2f56f1e5e36ccb8879b0900cb0e010091fbc6bfdfd1af111ad6a26d8e9c"
+}
