@@ -1730,7 +1730,12 @@ def test_real_adapter_reaches_ready_manual_through_signed_public_fold(
     decision_path.write_text(json.dumps(authorization, indent=2) + "\n", encoding="utf-8")
     manifest_path = tmp_path / "docs/campaigns/dad-high-value-recovery/campaign.json"
     evidence = build_execution_evidence_snapshot(
-        tmp_path, manifest, "J-100", DECISION_RELATIVE, as_of=now
+        tmp_path,
+        manifest,
+        "J-100",
+        DECISION_RELATIVE,
+        as_of=now,
+        _mesh_binding_runner=lambda _root: _valid_mesh_binding_result(),
     )
     initial = build_campaign_dry_run(
         tmp_path,
@@ -1937,14 +1942,14 @@ def test_real_adapter_reaches_ready_manual_through_signed_public_fold(
         job_id="J-100",
         authority_attestation_paths=attestation_paths,
         as_of=now,
+        _mesh_binding_runner=lambda _root: _valid_mesh_binding_result(),
     )
-    assert result["status"] == "blocked"
-    assert any(
-        reason.startswith("qualification_invalid:")
-        for reason in result["packet"]["readiness"]["reason_codes"]
-    )
+    assert result["status"] == "ready-manual", result["packet"]["readiness"][
+        "reason_codes"
+    ]
+    assert result["packet"]["readiness"]["reason_codes"] == []
     assert result["packet"]["packet_digest"] == packet["packet_digest"]
-    assert result["packet"]["readiness"]["manual_packet_ready"] is False
+    assert result["packet"]["readiness"]["manual_packet_ready"] is True
     assert result["execution_authorized"] is False
     assert result["dispatch_allowed"] is False
     assert set(result["effects"].values()) == {0}
