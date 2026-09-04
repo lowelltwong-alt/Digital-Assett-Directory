@@ -2912,7 +2912,7 @@
         "launch_available": false,
         "execution_authorized": false
       },
-      "adapter_interface_digest": "sha256:26c55fc36a2260f9fae4fefb913c2f3c1b413040a8b71cde56674875ab4c65ab",
+      "adapter_interface_digest": "sha256:7c4e9369c06ed709dde7b852dd70878ae799793d0035f2d8b4487e77fb1bac0e",
       "adapter_interface_sources": [
         "src/digital_asset_directory/campaign_codex_shell_adapter.py",
         "src/digital_asset_directory/campaign_controller.py",

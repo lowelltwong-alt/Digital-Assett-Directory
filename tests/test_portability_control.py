@@ -317,7 +317,7 @@ def test_campaign_bridge_core_and_adapter_are_revision_bound_and_host_decoupled(
         ROOT, adapter
     )
     assert adapter["adapter_interface_digest"] == (
-        "sha256:26c55fc36a2260f9fae4fefb913c2f3c1b413040a8b71cde56674875ab4c65ab"
+        "sha256:7c4e9369c06ed709dde7b852dd70878ae799793d0035f2d8b4487e77fb1bac0e"
     )
     assert shell_adapter.MESH_BINDING_VALIDATOR_DIGEST == (
         "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9"
