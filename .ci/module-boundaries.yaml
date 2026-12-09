@@ -75,7 +75,7 @@ exceptions:
     diagnostic_scopes: [manifest:scope]
     owner: Lowell
     reason: "Approved narrow exception for the repo-local Copilot pointer; existing governance module and required checks remain unchanged."
-    expires_on: "2026-08-18"
-    reviewed_by: Lowell
-    reviewed_at: "2026-07-18T09:45:00-04:00"
-    review_ref: "conversation:explicit-approval"
+    expires_on: "2027-01-09"
+    reviewed_by: Ama
+    reviewed_at: "2026-12-09T18:24:01Z"
+    review_ref: "conversation:project-thread-decision-renew-exception"
