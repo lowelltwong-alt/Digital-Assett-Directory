@@ -452,7 +452,7 @@ You are giving an independent fresh-eyes design for the Digital Asset Directory
 Background Connection Radar.
 
 Repo:
-C:\Users\lowel\OneDrive\Desktop\Git Projects\04_Digital_Assett_Directory
+C:\Users\<you>\Git Projects\04_Digital_Assett_Directory
 
 Read first:
 1. AGENTS.md
