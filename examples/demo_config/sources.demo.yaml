@@ -1,0 +1,37 @@
+# Demo configuration: point the scanner at this repository itself.
+#
+# Run from the repository root:
+#   asset-dir scan --hub . --config examples/demo_config/sources.demo.yaml --local-only --max-files 300
+#
+# Nothing here needs credentials or network access. The scan is read-only:
+# source files are hashed before and after and are never edited or moved.
+project:
+  name: Digital Asset Directory demo
+  owner: demo
+  catalog_root: .
+  database: state/catalog.sqlite3
+
+sources:
+  local:
+    - id: dad-self
+      enabled: true
+      path: .
+      path_alias: dad-self
+      follow_symlinks: false
+      max_file_bytes: 2000000
+      excerpt_chars: 5000
+      include_binary_metadata: true
+      exclude:
+        - '**/.git/**'
+        - '**/.venv/**'
+        - '**/__pycache__/**'
+        - '**/*.egg-info/**'
+        - '**/target/**'
+        - '**/.env'
+        - '**/.env.*'
+        # Generated outputs of the scan itself.
+        - 'raw/**'
+        - 'processed/**'
+        - 'state/**'
+        - 'audit/**'
+  github: []
