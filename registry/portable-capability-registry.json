@@ -45,7 +45,7 @@
         "src/digital_asset_directory/mcp_conformance.py",
         "src/digital_asset_directory/validation.py"
       ],
-      "content_digest": "sha256:ee956eb412318b80a0ceef9a39162c47bf20b7843726680320ad8d4e681708a2",
+      "content_digest": "sha256:3d4573ad2dcef473eb6923d3e9f8f16d5306b17540c6f3e60d880def7d505636",
       "contract_digests": {
         "input": "sha256:eee475da7d6fe76d90852dfa97de0e1f047cb72d7d0134552245b7cda9a9fb68",
         "output": "sha256:0ec04e3bcb58df087b53068eb3756924c878f35a40871814bd8749313aa69dea",
@@ -458,7 +458,7 @@
     "tests/test_portfolio_attempt_journal.py",
         "tests/test_synthetic_silver_program.py"
       ],
-      "content_digest": "sha256:d4ade0d218cfb06d6012dda524722c38c2dc738063a27055c0c7ecbd48ed3dc7",
+      "content_digest": "sha256:59e299e771755a804b9ee7df3e01a7bc466c8ff6d901719304fb9fb60251994a",
       "contract_digests": {
         "input": "sha256:eee475da7d6fe76d90852dfa97de0e1f047cb72d7d0134552245b7cda9a9fb68",
         "output": "sha256:0ec04e3bcb58df087b53068eb3756924c878f35a40871814bd8749313aa69dea",
@@ -2810,7 +2810,7 @@
         "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py",
         "tests/test_portfolio_execution_control.py"
       ],
-      "content_digest": "sha256:b05265811e6f020550f79b50fc55777b2998bedde1e367cda9a39e895c72e41c",
+      "content_digest": "sha256:6fa37e82191254384794bf2f005e6ce0d18080a63a3f81fdf438ed05c126c01e",
       "contract_digests": {
         "input": "sha256:93d5611a045b1e6eecd83806efb7de0d594ac66ce306757f329533124953c604",
         "output": "sha256:d4f054f8b0a7d0eb736cd518139ce41d4d98bfb68bdf1305492e3b9430ed5fea",
@@ -2912,7 +2912,7 @@
         "launch_available": false,
         "execution_authorized": false
       },
-      "adapter_interface_digest": "sha256:7c4e9369c06ed709dde7b852dd70878ae799793d0035f2d8b4487e77fb1bac0e",
+      "adapter_interface_digest": "sha256:cbd8c69cfc0ecd91906d00577fac944523fa141b2e5c915827d0ad9377a3aed6",
       "adapter_interface_sources": [
         "src/digital_asset_directory/campaign_codex_shell_adapter.py",
         "src/digital_asset_directory/campaign_controller.py",

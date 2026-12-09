@@ -401,9 +401,8 @@ def test_atomic_receipt_uses_materialized_binding_row_idempotency(
         "binding_table_file_digest": table_file_digest,
         "binding_table_digest": table["binding_table_digest"],
     }
-    monkeypatch.setattr(CHECKER, "resolve_case_binding_table", lambda *_args: (table, []))
     monkeypatch.setattr(
-        CHECKER, "resolve_case_binding_provenance", lambda *_args: (provenance, [])
+        CHECKER, "resolve_case_binding_evidence", lambda *_args: (table, provenance, [])
     )
     assert CHECKER.validate_receipt(
         receipt,
@@ -466,6 +465,108 @@ def _case_binding_table() -> dict:
     return table
 
 
+@pytest.mark.parametrize("parent_id", ["J-510", "J-520", "J-530"])
+@pytest.mark.parametrize("swap_kind", ["semantic", "bytes-only"])
+def test_cohort_snapshot_rejects_child_evidence_from_another_table_snapshot(
+    tmp_path: Path, monkeypatch, parent_id: str, swap_kind: str,
+) -> None:
+    from digital_asset_directory import campaign_codex_shell_adapter as adapter
+
+    child_id = f"{parent_id}-C01"
+    table_a = _case_binding_table()
+    table_b = json.loads(json.dumps(table_a))
+    if swap_kind == "semantic":
+        table_b["bindings"][0]["case_id"] = "case:alternate-snapshot"
+        table_b["binding_table_digest"] = CHECKER._digest_without(
+            table_b, "binding_table_digest"
+        )
+    assert CHECKER.validate_case_binding_table(MANIFEST, table_b) == []
+    bytes_a = json.dumps(table_a, sort_keys=True).encode()
+    bytes_b = b" " + json.dumps(table_b, sort_keys=True).encode()
+    binding_path = _job(child_id)["binding_table"]
+
+    def write_receipt(receipt: dict, table_bytes: bytes | None = None) -> None:
+        for field in ("evidence_digests", "output_digests"):
+            for relative in receipt[field]:
+                path = tmp_path / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                payload = (
+                    table_bytes if relative == binding_path and table_bytes is not None
+                    else f"artifact:{relative}".encode()
+                )
+                path.write_bytes(payload)
+                receipt[field][relative] = "sha256:" + hashlib.sha256(payload).hexdigest()
+        _write_checker_record(tmp_path, receipt)
+        log = tmp_path / receipt["receipt_path"]
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
+
+    def install_version(table: dict, table_bytes: bytes) -> dict:
+        write_receipt(_valid_receipt("J-500"), table_bytes)
+        binding = next(row for row in table["bindings"] if row["job_id"] == child_id)
+        child = _valid_receipt(child_id)
+        child["case_binding"] = binding["case_digest"]
+        child["case_binding_table_digest"] = table["binding_table_digest"]
+        child["idempotency_key"] = binding["idempotency_key"]
+        child["input_digests"][binding_path] = (
+            "sha256:" + hashlib.sha256(table_bytes).hexdigest()
+        )
+        write_receipt(child)
+        return child
+
+    # Upstream graph, budgets and host qualification are separate gates. Keep
+    # their resolution fixed; table/J-500/child/checker validation remains real.
+    monkeypatch.setattr(CHECKER, "resolve_dependency_receipts", lambda *_a, **_k: ({}, []))
+    monkeypatch.setattr(
+        CHECKER, "resolve_campaign_budget_receipts", lambda *_a, **_k: ([], {}, [])
+    )
+    monkeypatch.setattr(adapter, "_load_receipt_checker", lambda _root: CHECKER)
+    for relative in (
+        adapter.CANONICAL_DECISION_RECEIPT, adapter.CANONICAL_RECEIPT_VERIFIER,
+        Path("docs/campaigns/dad-high-value-recovery/campaign.json"),
+    ):
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((HERE.parents[3] / relative).read_bytes())
+
+    def snapshot() -> dict:
+        return adapter.build_execution_evidence_snapshot(
+            tmp_path, MANIFEST, parent_id, adapter.CANONICAL_DECISION_RECEIPT,
+        )
+
+    child_a = install_version(table_a, bytes_a)
+    assert CHECKER.validate_receipt(
+        child_a, MANIFEST, child_id, repo_root=tmp_path, verify_files=True,
+    ) == []
+    stable_a = snapshot()
+    assert len(stable_a["pre_parent_reconciliation"]["started_children"]) == 1
+    original_resolver = CHECKER.resolve_case_binding_evidence
+    table_reads = 0
+
+    def swap_after_initial_snapshot(root, manifest):
+        nonlocal table_reads
+        resolved = original_resolver(root, manifest)
+        table_reads += 1
+        if table_reads == 1:
+            assert resolved[2] == []
+            install_version(table_b, bytes_b)
+        return resolved
+
+    with monkeypatch.context() as changing:
+        changing.setattr(CHECKER, "resolve_case_binding_evidence", swap_after_initial_snapshot)
+        mixed = snapshot()
+    assert table_reads >= 2
+    assert mixed["case_binding_table"] == table_a
+    assert mixed["pre_parent_reconciliation"]["started_children"] == []
+    mismatch = f"atomic-prefix-binding-snapshot-mismatch:{child_id}"
+    assert mismatch in mixed["verification_errors"]
+    stable_b = snapshot()
+    assert stable_b["case_binding_table"] == table_b
+    assert len(stable_b["pre_parent_reconciliation"]["started_children"]) == 1
+    assert mismatch not in stable_a["verification_errors"]
+    assert mismatch not in stable_b["verification_errors"]
+
+
 def test_binding_table_requires_exact_unique_materialized_slot_contract() -> None:
     table = _case_binding_table()
     assert CHECKER.validate_case_binding_table(MANIFEST, table) == []
@@ -479,7 +580,7 @@ def test_binding_table_requires_exact_unique_materialized_slot_contract() -> Non
 
 
 def test_case_binding_provenance_requires_accepted_j500_and_exact_table_bytes(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch,
 ) -> None:
     receipt = _valid_receipt("J-500")
     binding_path = _job("J-510")["case_execution"]["binding_table"]
@@ -521,6 +622,45 @@ def test_case_binding_provenance_requires_accepted_j500_and_exact_table_bytes(
     assert provenance["binding_table_digest"] == table["binding_table_digest"]
 
     table_path = tmp_path / binding_path
+    alternate = json.loads(table_bytes)
+    alternate["bindings"][0]["case_id"] = "case:alternate"
+    alternate["binding_table_digest"] = CHECKER._digest_without(
+        alternate, "binding_table_digest"
+    )
+    assert CHECKER.validate_case_binding_table(MANIFEST, alternate) == []
+    alternate_bytes = json.dumps(alternate, sort_keys=True).encode()
+    original_read = CHECKER._read_repo_json
+    table_reads = 0
+
+    def swap_table_after_read(root, relative):
+        nonlocal table_reads
+        if relative != binding_path:
+            return original_read(root, relative)
+        table_reads += 1
+        if table_reads > 1:
+            return original_read(root, relative)
+        table_path.write_bytes(alternate_bytes)
+        snapshot = original_read(root, relative)
+        table_path.write_bytes(table_bytes)
+        return snapshot
+
+    with monkeypatch.context() as changing:
+        changing.setattr(CHECKER, "_read_repo_json", swap_table_after_read)
+        provenance, errors = CHECKER.resolve_case_binding_provenance(
+            tmp_path, MANIFEST
+        )
+    assert provenance == {}
+    assert errors == ["J-500 receipt does not bind the current binding-table file bytes"]
+    resolved_table, provenance, errors = CHECKER.resolve_case_binding_evidence(
+        tmp_path, MANIFEST
+    )
+    assert errors == []
+    assert resolved_table == table
+    assert provenance["binding_table_digest"] == resolved_table["binding_table_digest"]
+    assert provenance["binding_table_file_digest"] == (
+        "sha256:" + hashlib.sha256(table_bytes).hexdigest()
+    )
+
     table_path.write_bytes(b" " + table_bytes)
     _provenance, errors = CHECKER.resolve_case_binding_provenance(tmp_path, MANIFEST)
     assert any("does not bind the current binding-table file bytes" in error for error in errors)
@@ -1304,3 +1444,106 @@ def test_direct_dependency_log_digest_and_latest_pass_are_resolved(tmp_path: Pat
         expected_digests={"J-100": "sha256:" + "f" * 64},
     )
     assert "dependency receipt digest mismatch: J-100" in errors
+
+
+def test_json_semantics_and_digest_use_one_byte_snapshot(tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "checker.json"
+    original = b'{"disposition":"pass","label":"caf\\u00e9"}'
+    replacement = b'{"disposition":"challenge"}'
+    path.write_bytes(original)
+    expected = ({"disposition": "pass", "label": "caf\u00e9"},
+                "sha256:" + hashlib.sha256(original).hexdigest())
+    assert CHECKER._read_repo_json(tmp_path, path.name) == expected
+    parse = CHECKER._strict_json_loads
+
+    def change_after_parse(text):
+        value = parse(text)
+        path.write_bytes(replacement)
+        return value
+
+    with monkeypatch.context() as changing:
+        changing.setattr(CHECKER, "_strict_json_loads", change_after_parse)
+        assert CHECKER._read_repo_json(tmp_path, path.name) == expected
+    assert CHECKER._read_repo_json(tmp_path, path.name) == (
+        {"disposition": "challenge"},
+        "sha256:" + hashlib.sha256(replacement).hexdigest(),
+    )
+
+
+def _materialize_history(root: Path, count: int) -> list[dict]:
+    rows = []
+    for number in range(1, count + 1):
+        receipt = _valid_receipt("J-100")
+        receipt["attempt_id"] = f"J-100:attempt:{number}"
+        receipt["checker_record_path"] = (
+            "docs/campaigns/dad-high-value-recovery/checks/evidence/pilot/"
+            f"J-100-attempt-{number}-checker.json"
+        )
+        receipt["measured_budgets"]["attempt_number"] = number
+        for field in ("evidence_digests", "output_digests"):
+            for relative in receipt[field]:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"stable output")
+                receipt[field][relative] = "sha256:" + hashlib.sha256(b"stable output").hexdigest()
+        _write_checker_record(root, receipt)
+        rows.append(receipt)
+    return rows
+
+
+@pytest.mark.parametrize("positions", [(1, 2), (0, 2), (1, 0, 2)])
+def test_receipt_history_rejects_missing_or_reordered_attempts(
+    tmp_path: Path, positions: tuple[int, ...],
+) -> None:
+    rows = _materialize_history(tmp_path, 3)
+    assert CHECKER.validate_receipt_history(tmp_path, MANIFEST, "J-100", rows) == []
+    changed = [rows[position] for position in positions]
+    expected = [
+        f"line {number}: attempt_number must equal its one-based receipt position"
+        for number, row in enumerate(changed, 1)
+        if row["measured_budgets"]["attempt_number"] != number
+    ]
+    assert CHECKER.validate_receipt_history(tmp_path, MANIFEST, "J-100", changed) == expected
+    log = tmp_path / rows[0]["receipt_path"]
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("".join(json.dumps(row) + "\n" for row in changed), encoding="utf-8")
+    attempts, _digests, errors = CHECKER.resolve_campaign_budget_receipts(tmp_path, MANIFEST)
+    assert attempts == []
+    assert errors == [f"budget receipt J-100 {error}" for error in expected]
+    assert CHECKER.validate_receipt_history(tmp_path, MANIFEST, "J-100", rows) == []
+
+
+def test_dependency_checker_reread_must_match_validated_digest(tmp_path: Path, monkeypatch) -> None:
+    rows = _materialize_history(tmp_path, 1)
+    log = tmp_path / rows[0]["receipt_path"]
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
+    assert CHECKER.resolve_dependency_receipts(tmp_path, MANIFEST, "J-110")[1] == []
+    read = CHECKER._read_repo_json
+    calls = 0
+
+    def change_second_checker_read(root, relative):
+        nonlocal calls
+        if relative == rows[0]["checker_record_path"]:
+            calls += 1
+            if calls == 2:
+                path = root / relative
+                path.write_bytes(b" " + path.read_bytes())
+        return read(root, relative)
+
+    with monkeypatch.context() as changing:
+        changing.setattr(CHECKER, "_read_repo_json", change_second_checker_read)
+        resolved, errors = CHECKER.resolve_dependency_receipts(tmp_path, MANIFEST, "J-110")
+    assert calls == 2
+    assert resolved == {}
+    assert errors == ["dependency J-100: checker record changed after validation"]
+
+
+def test_receipt_history_rejects_repeated_sequence_number(tmp_path: Path) -> None:
+    rows = _materialize_history(tmp_path, 3)
+    assert CHECKER.validate_receipt_history(tmp_path, MANIFEST, "J-100", rows) == []
+    rows[1]["measured_budgets"]["attempt_number"] = 1
+    _write_checker_record(tmp_path, rows[1])
+    assert CHECKER.validate_receipt_history(tmp_path, MANIFEST, "J-100", rows) == [
+        "line 2: attempt_number must equal its one-based receipt position"
+    ]

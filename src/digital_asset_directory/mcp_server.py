@@ -1,4 +1,4 @@
-"""Local read-only MCP server for DAD graph surfaces.
+"""Local MCP queries and supervised packet/receipt tools for DAD.
 
 This is intentionally dependency-free and stdio-only. It implements the MCP
 JSON-RPC methods DAD needs for local graph resources and query tools while
@@ -129,6 +129,91 @@ def _bounded_limit(raw: Any) -> int:
     if limit < 1 or limit > MAX_QUERY_LIMIT:
         raise MCPError(-32602, f"limit must be between 1 and {MAX_QUERY_LIMIT}")
     return limit
+
+
+def _output_object(**properties: Any) -> dict[str, Any]:
+    """Describe the stable result envelope; nested source extensions stay additive."""
+    return {"type": "object", "required": list(properties), "properties": properties}
+
+
+def _tool_output_schema(name: str) -> dict[str, Any]:
+    string = {"type": "string"}
+    boolean = {"type": "boolean"}
+    count = {"type": "integer", "minimum": 0}
+    strings = {"type": "array", "items": string}
+    objects = {"type": "array", "items": {"type": "object"}}
+    freshness = _output_object(state=string)
+    graph = dict(surface_id=string, surface_freshness=freshness,
+                 review_status=string, authority_boundary=string)
+    shapes = {
+        "dad_graph_surface_status": _output_object(
+            schema_version={"const": "dad.graph_surface.status.v1"},
+            generated_at=string, registry_version=string, surface_count=count,
+            freshness_counts={"type": "object", "additionalProperties": count},
+            surfaces=objects, authority_boundary=string),
+        "dad_graph_get_node": _output_object(
+            schema_version={"const": "dad.mcp.graph_get_node.v1"},
+            node=_output_object(node_id=string), **graph),
+        "dad_graph_neighbors": _output_object(
+            schema_version={"const": "dad.mcp.graph_neighbors.v1"}, node_id=string,
+            limit_applied={"type": "integer", "minimum": 1, "maximum": MAX_QUERY_LIMIT},
+            edge_count=count, edges=objects, **graph),
+        "dad_graph_search_nodes": _output_object(
+            schema_version={"const": "dad.mcp.graph_search_nodes.v1"}, query=string,
+            limit_applied={"type": "integer", "minimum": 1, "maximum": MAX_QUERY_LIMIT},
+            result_count=count, results=objects, **graph),
+        "dad_mcp_dependency_status": _output_object(
+            schema_version={"const": "dad.mcp.dependency_status.v1"},
+            state={"enum": ["current", "degraded", "stale"]}, map_revision=string,
+            current_claims_allowed=boolean, structural_claims_allowed=boolean,
+            installed_host_claims_allowed=boolean, issue_codes=strings,
+            structural_issue_codes=strings, scoped_host_issue_codes=strings,
+            counts={"type": "object", "additionalProperties": count}, authority=string),
+        "dad_mcp_dependency_impact": _output_object(
+            schema_version={"const": "dad.mcp.dependency_impact.v1"},
+            claim_state={"const": "current"}, map_revision=string, source_node_id=string,
+            source_category=string, affected_node_ids=strings, effects=objects, authority=string),
+        "dad_mcp_dependency_refresh_candidate": _output_object(
+            schema_version={"const": "dad.mcp.dependency_refresh_candidate.v1"},
+            map_revision=string, review_only={"const": True},
+            writes_performed={"const": False}, candidates=objects),
+    }
+    if name in shapes:
+        return shapes[name]
+    digest = {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    if name.endswith("packet_prepare"):
+        properties = dict(
+            schema_version={"const": "dad.mcp.action_packet.v1" if name.startswith("dad_lifecycle")
+                            else "dad.portfolio_recovery_packet.v1"},
+            packet_id=string, source_snapshot_digest=digest,
+            expected_preconditions_digest=digest, issued_at=string, expires_at=string,
+            human_gate_required={"const": True}, independent_checker_required={"const": True},
+            execution_authorized={"const": False}, mutations_performed={"const": False})
+        if name.startswith("dad_lifecycle"):
+            properties.update(request_id=string, action_kind=string, repository_id=string, approval_ref=string)
+        else:
+            properties.update(decision_id=string, case_id=string, source_authority_mutated={"const": False})
+        return _output_object(**properties)
+    properties = dict(status={"enum": ["recorded", "deduplicated"]},
+                      result_id=string, packet_id=string, execution_authorized={"const": False})
+    if name == "dad_lifecycle_result_record":
+        properties.update(schema_version={"const": "dad.mcp.action_result.v1"},
+                          result_status={"enum": ["verified", "failed", "aborted"]},
+                          before_snapshot_digest=digest, after_snapshot_digest=digest,
+                          worker_id=string, checker_id=string, evidence_refs=strings)
+    elif name == "dad_recovery_result_record":
+        # This existing result intentionally has no schema_version field.
+        properties.update(decision_id=string,
+                          status={"enum": ["verified", "failed", "aborted", "deduplicated"]})
+    else:
+        raise ValueError("Tool has no output contract")
+    return _output_object(**properties)
+
+
+def _tool_result(payload: dict[str, Any]) -> dict[str, Any]:
+    sanitized = _strip_forbidden_fields(payload)
+    return {"content": [{"type": "text", "text": json_dumps(sanitized, pretty=True)}],
+            "structuredContent": sanitized}
 
 
 def _strip_forbidden_fields(value: Any) -> Any:
@@ -656,7 +741,7 @@ class DADGraphMCPServer:
     def list_tools(self) -> list[dict[str, Any]]:
         surface_schema = {"type": "string", "minLength": 1}
         limit_schema = {"type": "integer", "minimum": 1, "maximum": MAX_QUERY_LIMIT}
-        return [
+        tools = [
             {
                 "name": "dad_graph_surface_status",
                 "description": "Read registered DAD graph surface availability and freshness.",
@@ -791,6 +876,21 @@ class DADGraphMCPServer:
             },
         ]
 
+        for tool in tools:
+            name = tool["name"]
+            persists_receipt = name.endswith("result_record")
+            tool["outputSchema"] = _tool_output_schema(name)
+            tool["annotations"] = {
+                "readOnlyHint": not persists_receipt,
+                "destructiveHint": False,
+                # Timestamped preparation is not an idempotent request cache.
+                "idempotentHint": not name.endswith("packet_prepare"),
+                "openWorldHint": False,
+            }
+            if persists_receipt:
+                tool["description"] += " Appends a local audit receipt; this is not a read-only query."
+        return tools
+
     def list_prompts(self) -> list[dict[str, Any]]:
         """Return provider-neutral, read-only workflow prompt templates."""
         return [
@@ -872,10 +972,22 @@ class DADGraphMCPServer:
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         arguments = arguments or {}
         if name in {
+            "dad_graph_surface_status",
             "dad_mcp_dependency_status",
             "dad_mcp_dependency_refresh_candidate",
         } and arguments:
             raise MCPError(-32602, "This tool accepts no arguments")
+        # Direct calls and JSON-RPC dispatch share this check: the advertised
+        # inputSchema is the only accepted argument surface for every tool.
+        input_schema = next(
+            (tool["inputSchema"] for tool in self.list_tools() if tool["name"] == name), None
+        )
+        if input_schema is not None:
+            unknown = set(arguments) - set(input_schema.get("properties", {}))
+            if unknown and name.startswith("dad_graph_"):
+                raise MCPError(-32602, "Unexpected graph tool argument")
+            if not unknown and not set(input_schema.get("required", [])).issubset(arguments):
+                raise MCPError(-32602, "Missing required tool argument")
         if name == "dad_mcp_dependency_impact" and not set(arguments).issubset(
             {"node_id", "max_depth"}
         ):
@@ -891,7 +1003,7 @@ class DADGraphMCPServer:
             if prior is not None and prior != body:
                 raise MCPError(-32602, "request_id was reused with conflicting packet data")
             self._packet_requests[request_id] = body
-            return {"content": [{"type": "text", "text": json_dumps(packet, pretty=True)}], "structuredContent": packet}
+            return _tool_result(packet)
         if name == "dad_recovery_packet_prepare":
             if not set(arguments).issubset({"decision_id", "expires_hours"}):
                 raise MCPError(-32602, "Unexpected recovery packet argument")
@@ -910,7 +1022,7 @@ class DADGraphMCPServer:
                 )
             except (OSError, ValueError, RuntimeError) as exc:
                 raise MCPError(-32602, "Recovery packet is unavailable") from exc
-            return {"content": [{"type": "text", "text": json_dumps(packet, pretty=True)}], "structuredContent": _strip_forbidden_fields(packet)}
+            return _tool_result(packet)
         if name == "dad_lifecycle_result_record":
             if not set(arguments).issubset({"packet", "result_status", "before_snapshot_digest", "after_snapshot_digest", "worker_id", "checker_id", "evidence_refs"}):
                 raise MCPError(-32602, "Unexpected lifecycle result argument")
@@ -918,7 +1030,7 @@ class DADGraphMCPServer:
                 payload = record_lifecycle_result(self.hub_root, arguments["packet"], result_status=str(arguments["result_status"]), before_snapshot_digest=str(arguments["before_snapshot_digest"]), after_snapshot_digest=str(arguments["after_snapshot_digest"]), worker_id=str(arguments["worker_id"]), checker_id=str(arguments["checker_id"]), evidence_refs=arguments["evidence_refs"])
             except (MCPPacketError, OSError, ValueError) as exc:
                 raise MCPError(-32602, "Lifecycle result was rejected") from exc
-            return {"content": [{"type": "text", "text": json_dumps(payload, pretty=True)}], "structuredContent": payload}
+            return _tool_result(payload)
         if name == "dad_recovery_result_record":
             allowed = {"packet", "result_status", "before_snapshot_digest", "after_snapshot_digest", "worker_id", "checker_id", "evidence_refs", "command_id"}
             if not set(arguments).issubset(allowed):
@@ -931,7 +1043,7 @@ class DADGraphMCPServer:
                 payload = record_recovery_result(cfg.repo_root, shaping, arguments["packet"], result_status=str(arguments["result_status"]), before_snapshot_digest=str(arguments["before_snapshot_digest"]), after_snapshot_digest=str(arguments["after_snapshot_digest"]), worker_id=str(arguments["worker_id"]), checker_id=str(arguments["checker_id"]), evidence_refs=arguments["evidence_refs"], command_id=str(arguments["command_id"]))
             except (OSError, ValueError, RuntimeError) as exc:
                 raise MCPError(-32602, "Recovery result was rejected") from exc
-            return {"content": [{"type": "text", "text": json_dumps(payload, pretty=True)}], "structuredContent": _strip_forbidden_fields(payload)}
+            return _tool_result(payload)
         if name == "dad_graph_surface_status":
             payload = graph_surface_status(self.hub_root)
         elif name == "dad_graph_get_node":
@@ -959,15 +1071,7 @@ class DADGraphMCPServer:
             payload = build_mcp_dependency_refresh_candidate(self.hub_root)
         else:
             raise MCPError(-32601, "Unknown tool")
-        return {
-            "content": [
-                {
-                    "type": "text",
-                    "text": json_dumps(_strip_forbidden_fields(payload), pretty=True),
-                }
-            ],
-            "structuredContent": _strip_forbidden_fields(payload),
-        }
+        return _tool_result(payload)
 
     def handle_request(self, request: dict[str, Any]) -> dict[str, Any] | None:
         request_id = request.get("id")

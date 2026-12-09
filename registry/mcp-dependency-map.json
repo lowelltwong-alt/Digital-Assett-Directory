@@ -60,7 +60,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_server.py",
-        "sha256": "sha256:fecfe875dd576fb32f663759b16fa532a96d5b7503e5bcf4e96de77af9a5957d"
+        "sha256": "sha256:81207efcd1e2c333d3f0e9c8c567ca885dfcc0d224e8dc1cfd9d9c48307450f8"
       }
     },
     {
@@ -85,7 +85,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_server.py",
-        "sha256": "sha256:fecfe875dd576fb32f663759b16fa532a96d5b7503e5bcf4e96de77af9a5957d"
+        "sha256": "sha256:81207efcd1e2c333d3f0e9c8c567ca885dfcc0d224e8dc1cfd9d9c48307450f8"
       }
     },
     {
@@ -121,7 +121,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_dependency_map.py",
-        "sha256": "sha256:1fe8e04b1dcd02b875873fda0adc259a920dc0ecff1599b9c78ab551fa431123"
+        "sha256": "sha256:52c9ee41489de9bce981fce060ea2b6be9ba1039f7c4abd5bf7ab8a48be7548a"
       }
     },
     {
@@ -247,7 +247,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "docs/MCP_FIRST_INTEGRATION_POLICY.md",
-        "sha256": "sha256:550f20e3cf251243b41ca5b3a6ad0c157cbe6fd21a47d64497e4a70e6326f4d2"
+        "sha256": "sha256:cf8ae891116fb146c36fea34d391f01a176e39d27c9aa96f93078afa1c397ba5"
       }
     },
     {
@@ -339,7 +339,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "tests/test_mcp_dependency_map.py",
-        "sha256": "sha256:029681f9c916a038c7ad873a8c084e6641d47298233f07080b1bf2a4115f0c1d"
+        "sha256": "sha256:5697fdeccf8aef456f67a117318e31d9bacb99f0e48492cd20182e958a4037e6"
       }
     },
     {

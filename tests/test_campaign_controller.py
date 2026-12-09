@@ -678,8 +678,8 @@ def test_adapter_resolves_atomic_table_from_accepted_j500_provenance(
     }
     fake = SimpleNamespace(
         resolve_dependency_receipts=lambda *_args, **_kwargs: (dependency, []),
-        resolve_case_binding_table=lambda *_args, **_kwargs: (table, []),
-        resolve_case_binding_provenance=lambda *_args, **_kwargs: (
+        resolve_case_binding_evidence=lambda *_args, **_kwargs: (
+            table,
             {
                 "binding_table_path": table_path,
                 "binding_table_file_digest": table_file_digest,
@@ -970,8 +970,11 @@ def test_atomic_prefix_resolver_excludes_current_repairable_attempt(
 ) -> None:
     manifest = _manifest()
     jobs = flatten_campaign_jobs(manifest)
+    table = _case_binding_table(manifest)
+    table_file_digest = canonical_digest({"table_file": 1})
     for sequence in range(1, 11):
         child_id = f"J-510-C{sequence:02d}"
+        bound_child = materialize_atomic_child(manifest, child_id, table)
         path = tmp_path / jobs[child_id]["receipt"]
         path.parent.mkdir(parents=True, exist_ok=True)
         result = "fail_repairable" if sequence == 10 else "pass"
@@ -981,8 +984,11 @@ def test_atomic_prefix_resolver_excludes_current_repairable_attempt(
             json.dumps(
                 {
                     "job_id": child_id,
-                    "case_binding": canonical_digest({"case": child_id}),
-                    "case_binding_table_digest": canonical_digest({"table": 1}),
+                    "case_binding": bound_child["case_binding"],
+                    "case_binding_table_digest": table["binding_table_digest"],
+                    "idempotency_key": bound_child["idempotency_key"],
+                    "case_envelope_path": bound_child["case_envelope_path"],
+                    "input_digests": {jobs[child_id]["binding_table"]: table_file_digest},
                     "checker_record_digest": canonical_digest({"checker": child_id}),
                     "result": result,
                     "state": state,
@@ -1005,6 +1011,8 @@ def test_atomic_prefix_resolver_excludes_current_repairable_attempt(
         manifest,
         "J-510",
         fake,
+        binding_table=table,
+        binding_provenance={"binding_table_file_digest": table_file_digest},
         current_job_id="J-510-C10",
     )
     assert errors == []
@@ -1130,8 +1138,8 @@ def _parent_evidence_snapshot(
     }
     fake = SimpleNamespace(
         resolve_dependency_receipts=lambda *_args, **_kwargs: (dependency, []),
-        resolve_case_binding_table=lambda *_args, **_kwargs: (table, []),
-        resolve_case_binding_provenance=lambda *_args, **_kwargs: (
+        resolve_case_binding_evidence=lambda *_args, **_kwargs: (
+            table,
             {
                 "binding_table_path": table_path,
                 "binding_table_file_digest": table_file_digest,
@@ -1680,6 +1688,31 @@ def test_adapter_forwards_explicit_repo_local_attestation_to_trusted_fold(
     assert captured["attestations"] == [json.loads(DECISION.read_text(encoding="utf-8"))]
 
 
+def _copy_current_qualification_fixture(tmp_path: Path, manifest: dict) -> None:
+    """Reseal disposable test evidence, never historical repository qualifications."""
+    job = flatten_campaign_jobs(manifest)["J-100"]
+    required = {
+        "docs/campaigns/dad-high-value-recovery/campaign.json",
+        "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py",
+        "registry/runtime-adapter-registry.json",
+        *job["inputs"], *job["qualification_evidence"],
+        *(row["path"] for row in manifest["source_authority"]),
+    }
+    for relative in job["qualification_evidence"]:
+        required.update(json.loads((ROOT / relative).read_text(encoding="utf-8"))["source_digests"])
+    for relative in sorted(required):
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / relative, destination)
+    for relative in job["qualification_evidence"]:
+        path = tmp_path / relative
+        row = json.loads(path.read_text(encoding="utf-8"))
+        row["source_digests"] = {
+            source: file_digest(tmp_path / source) for source in row["source_digests"]
+        }
+        path.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+
+
 def test_real_adapter_reaches_ready_manual_through_signed_public_fold(
     tmp_path: Path,
 ) -> None:
@@ -1704,24 +1737,7 @@ def test_real_adapter_reaches_ready_manual_through_signed_public_fold(
     manifest = _manifest()
     job = flatten_campaign_jobs(manifest)["J-100"]
 
-    def copy(relative: str) -> None:
-        destination = tmp_path / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / relative, destination)
-
-    required_paths = {
-        "docs/campaigns/dad-high-value-recovery/campaign.json",
-        "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py",
-        "registry/runtime-adapter-registry.json",
-        *job["inputs"],
-        *job["qualification_evidence"],
-        *(row["path"] for row in manifest["source_authority"]),
-    }
-    for qualification in job["qualification_evidence"]:
-        row = json.loads((ROOT / qualification).read_text(encoding="utf-8"))
-        required_paths.update(row["source_digests"])
-    for relative in sorted(required_paths):
-        copy(relative)
+    _copy_current_qualification_fixture(tmp_path, manifest)
 
     now = datetime(2026, 8, 23, 12, 0, tzinfo=timezone.utc)
     authorization = _authorization(manifest, now)
@@ -2005,6 +2021,86 @@ def test_runtime_state_comes_from_existing_portfolio_projection() -> None:
     )
     assert measured["budget_evidence_complete"] is True
     assert measured["attempts"][0]["cost_units"] == 1
+
+
+@pytest.mark.parametrize("retained_receipts", [0, 1])
+def test_missing_receipt_suffix_cannot_reset_journaled_budget(
+    retained_receipts: int, tmp_path: Path, monkeypatch,
+) -> None:
+    manifest = _manifest()
+    _copy_current_qualification_fixture(tmp_path, manifest)
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    monkeypatch.setattr(
+        sys.modules[__name__], "CAMPAIGN",
+        tmp_path / "docs/campaigns/dad-high-value-recovery/campaign.json",
+    )
+    now = datetime(2026, 8, 23, 12, 0, tzinfo=timezone.utc)
+    authorization = _authorization(manifest, now)
+    state = _positive_state(manifest, authorization, now)
+    baseline = build_campaign_dry_run(
+        ROOT, manifest, "J-100", authorization, state=state,
+        authorization_receipt_digest=canonical_digest(authorization), as_of=now,
+    )
+    assert baseline["status"] == "ready-manual"
+    projection = deepcopy(state["execution_control"])
+    dispatch = projection["dispatches"][0]
+    projection["dispatches"] = [dispatch]
+    measured = []
+    for number in (1, 2):
+        attempt_id = f"dad:portfolio-attempt:{number}"
+        projection["dispatches"].append({
+            **dispatch, "dry_run_attempt": {"selected_attempt_id": attempt_id},
+            "status": "reconciliation_dry_run_only",
+            "campaign_binding": {
+                **dispatch["campaign_binding"], "job_id": "J-110",
+                "idempotency_key": f"historical-J-110-attempt-{number}",
+            },
+        })
+        measured.append({
+            "job_id": "J-110", "attempt_id": attempt_id, "attempt_count": 1,
+            "cost_units": 1, "wall_seconds": 30, "context_tokens": 100,
+            "output_mb": 0.25, "budget_evidence_complete": True,
+        })
+
+    def project(rows):
+        return campaign_runtime_state_from_projection(
+            projection, campaign_id=manifest["campaign_id"],
+            campaign_revision=manifest["revision"], job_id="J-100",
+            campaign_binding=state["campaign_binding"], durable_attempts=rows,
+        )
+
+    assert project(measured)["budget_evidence_complete"] is True
+    missing = project(measured[:retained_receipts])
+    assert len(missing["attempts"]) == 2
+    assert missing["budget_evidence_complete"] is False
+    state["execution_control"] = projection
+    state["evidence_snapshot"]["campaign_budget_attempts"] = measured[:retained_receipts]
+    state["evidence_snapshot"]["snapshot_digest"] = evidence_snapshot_digest({
+        key: value for key, value in state["evidence_snapshot"].items()
+        if key != "snapshot_digest"
+    })
+    projected = build_campaign_dry_run(
+        ROOT, manifest, "J-100", authorization, state=state,
+        authorization_receipt_digest=canonical_digest(authorization), as_of=now,
+    )
+    current_binding = build_execution_control_binding_candidate(
+        projected["packet"], heartbeat_at=now,
+        max_repairs=flatten_campaign_jobs(manifest)["J-100"]["repair_limit"],
+    )
+    state["campaign_binding"] = current_binding
+    projection["leases"][0]["campaign_binding"] = current_binding
+    projection["dispatches"][0]["campaign_binding"] = current_binding
+    blocked = build_campaign_dry_run(
+        ROOT, manifest, "J-100", authorization, state=state,
+        authorization_receipt_digest=canonical_digest(authorization), as_of=now,
+    )
+    assert blocked["status"] == "blocked"
+    assert blocked["packet"]["readiness"]["reason_codes"] == [
+        "portfolio_budget_evidence_incomplete"
+    ]
+    assert blocked["packet"]["readiness"]["manual_packet_ready"] is False
+    assert_no_execution_effect(blocked)
+    assert project(measured)["budget_evidence_complete"] is True
 
 
 def test_budget_and_state_fail_closed_before_packet_issue() -> None:

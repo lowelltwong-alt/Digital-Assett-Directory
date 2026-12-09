@@ -55,7 +55,7 @@ CANONICAL_RECEIPT_VERIFIER = Path(
     "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py"
 )
 CANONICAL_RECEIPT_VERIFIER_DIGEST = (
-    "sha256:0d41455a37bbdb01d91d2d9a9db820fee309c135a708af9615f70f00952b27ac"
+    "sha256:0316154a529041e34790479ecaadfb5e683777d46578e259311280309d815e5b"
 )
 MESH_BINDING_ENVELOPE = Path(
     "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json"
@@ -275,6 +275,8 @@ def _derive_atomic_receipt_evidence(
     parent_job_id: str,
     checker: ModuleType,
     *,
+    binding_table: Mapping[str, Any],
+    binding_provenance: Mapping[str, Any],
     current_job_id: str = "",
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Resolve accepted child receipts/checkers without writing reconciliation state."""
@@ -324,6 +326,21 @@ def _derive_atomic_receipt_evidence(
             continue
         if outcome != ("pass", "complete", "complete"):
             errors.append(f"atomic-prefix-receipt-not-accepted:{child_id}")
+            continue
+        expected_child = materialize_atomic_child(manifest, child_id, binding_table)
+        if (
+            any(
+                latest.get(key) != expected_child.get(key)
+                for key in (
+                    "case_binding", "case_binding_table_digest",
+                    "idempotency_key", "case_envelope_path",
+                )
+            )
+            or latest.get("input_digests", {}).get(child.get("binding_table"))
+            != binding_provenance.get("binding_table_file_digest")
+            or not binding_provenance.get("binding_table_file_digest")
+        ):
+            errors.append(f"atomic-prefix-binding-snapshot-mismatch:{child_id}")
             continue
         accepted.append(
             {
@@ -428,16 +445,12 @@ def build_execution_evidence_snapshot(
         )
         verification_errors.extend(str(value) for value in dependency_errors)
         if job.get("is_atomic_child") or job_id in COHORT_PARENT_IDS:
-            resolved_table, table_errors = checker.resolve_case_binding_table(
-                repo_root, dict(manifest)
+            resolved_table, resolved_provenance, table_errors = (
+                checker.resolve_case_binding_evidence(repo_root, dict(manifest))
             )
             verification_errors.extend(str(value) for value in table_errors)
             if isinstance(resolved_table, Mapping):
                 case_binding_table = dict(resolved_table)
-            resolved_provenance, provenance_errors = checker.resolve_case_binding_provenance(
-                repo_root, dict(manifest)
-            )
-            verification_errors.extend(str(value) for value in provenance_errors)
             if isinstance(resolved_provenance, Mapping):
                 case_binding_provenance = dict(resolved_provenance)
             receipt_evidence, receipt_errors = _derive_atomic_receipt_evidence(
@@ -445,6 +458,8 @@ def build_execution_evidence_snapshot(
                 manifest,
                 str(job.get("parent_id") or job_id),
                 checker,
+                binding_table=case_binding_table,
+                binding_provenance=case_binding_provenance,
                 current_job_id=job_id if job.get("is_atomic_child") else "",
             )
             verification_errors.extend(receipt_errors)

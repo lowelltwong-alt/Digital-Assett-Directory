@@ -29,7 +29,7 @@ CANONICAL_RECEIPT_VERIFIER = Path(
     "docs/campaigns/dad-high-value-recovery/checks/verify_receipt_durability.py"
 )
 CANONICAL_RECEIPT_VERIFIER_DIGEST = (
-    "sha256:0d41455a37bbdb01d91d2d9a9db820fee309c135a708af9615f70f00952b27ac"
+    "sha256:0316154a529041e34790479ecaadfb5e683777d46578e259311280309d815e5b"
 )
 RECEIPT_TEMPLATE = CAMPAIGN_ROOT / "checks" / "evidence-receipt.template.json"
 PACKET_ID = re.compile(r"^(J-[0-9]{3})_")

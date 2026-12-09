@@ -90,6 +90,9 @@ def _mutate_map(root: Path, mutate) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+HOST_SCOPED_ISSUES = {"installed_host_evidence_stale", "first_party_source_stale"}
+
+
 def _status(root: Path, *, now: datetime | None = None) -> dict:
     tools, resources = _runtime(root)
     return validate_mcp_dependency_map(
@@ -106,7 +109,9 @@ def test_dependency_map_is_current_and_covers_every_required_category() -> None:
     assert status["current_claims_allowed"] is False
     assert status["structural_claims_allowed"] is True
     assert status["installed_host_claims_allowed"] is False
-    assert status["issue_codes"] == ["installed_host_evidence_stale"]
+    assert "installed_host_evidence_stale" in status["issue_codes"]
+    assert set(status["issue_codes"]) <= HOST_SCOPED_ISSUES
+    assert status["structural_issue_codes"] == []
     assert set(routes) == {"graph-stdio"}
     assert routes["graph-stdio"]["function"] == "mcp_graph_stdio"
     assert {node["category"] for node in dependency_map["nodes"]} == set(
@@ -376,7 +381,8 @@ def test_stale_host_observation_is_scoped_to_installed_host_claims() -> None:
     payload = json.loads(resource["contents"][0]["text"])
     assert payload["observation_state"] == "stale"
     assert payload["installed_or_active_claims_allowed"] is False
-    assert payload["issue_codes"] == ["installed_host_evidence_stale"]
+    assert "installed_host_evidence_stale" in payload["issue_codes"]
+    assert set(payload["issue_codes"]) <= HOST_SCOPED_ISSUES
 
 
 def test_server_initialize_tool_resource_parity_and_fake_mutation_denial() -> None:
@@ -573,3 +579,29 @@ def test_json_rpc_generic_errors_are_categorical_and_private(
     assert "confidential private prose" not in encoded
     assert str(tmp_path) not in encoded
     assert private["error"]["data"]["error_code"] == "internal_error"
+
+
+@pytest.mark.parametrize(
+    ("today", "expected_stale"),
+    [(datetime(2026, 7, 14, tzinfo=timezone.utc), False), (datetime(2031, 1, 1, tzinfo=timezone.utc), True)],
+)
+def test_aged_vendor_documentation_check_limits_host_claims_only(
+    monkeypatch: pytest.MonkeyPatch, today: datetime, expected_stale: bool
+) -> None:
+    import digital_asset_directory.mcp_dependency_map as engine
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return today
+
+    monkeypatch.setattr(engine, "datetime", Clock)
+    status = _status(ROOT, now=today)
+    assert ("first_party_source_stale" in status["issue_codes"]) is expected_stale
+    # Visible when aged, never a structural issue, and never host-ready while aged.
+    assert "first_party_source_stale" not in status["structural_issue_codes"]
+    assert status["structural_claims_allowed"] is True
+    if expected_stale:
+        assert status["installed_host_claims_allowed"] is False
+        assert status["current_claims_allowed"] is False
+        assert status["state"] == "degraded"

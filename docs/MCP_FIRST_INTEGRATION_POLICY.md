@@ -84,7 +84,29 @@ template parity from configuration, availability, and confirmed activation.
 - Cloud, hosted, or vendor-specific MCP servers are optional adapters. Local DAD
   MCP is the internal default.
 
-## API Fallback
+## Tool ergonomics and external advances
+
+Keep DAD's small domain-tool catalog usable by ordinary MCP clients. Prefer host-native
+progressive discovery and optional sandboxed composition when available; do not require
+them or add a generic server-side code executor. Add a combined workflow only after
+measuring a repeated composition problem on actual tasks.
+
+Every tool advertises a meaningful output schema and truthful effect annotations.
+Receipt-recording tools append local evidence and are not read-only queries, even though
+they never execute the action described in a packet. Preparation is non-authorizing.
+Annotations remain hints, never permission enforcement. Structured results and their
+JSON-text compatibility representation use the same privacy filtering. Preserve the
+existing recovery-result status vocabulary rather than coercing it to lifecycle status.
+
+Installed-client readiness requires fresh observed host evidence; template conformance
+and source fingerprints cannot establish that a server is installed or active.
+
+External improvement discovery must quarantine source pointers, compare findings with
+current DAD needs, and present a value-and-risk proposal for human approval. Discovery,
+proposal acceptance, implementation, and scheduled activation are separate boundaries.
+No external article, tool annotation, model score, or generated graph edge grants authority.
+
+## Direct API fallback boundary
 
 Use a direct API only when MCP cannot express the integration, when a reviewed
 human gate approves that adapter, and when the adapter still writes DAD evidence

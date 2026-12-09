@@ -32,6 +32,9 @@ _SCOPED_HOST_OBSERVATION_ISSUES = frozenset(
         "installed_host_evidence_stale",
         "installed_host_evidence_from_future",
         "installed_host_evidence_freshness_invalid",
+        # An aged check of vendor host documentation limits what may be claimed
+        # about installed hosts. It says nothing about DAD's own source graph.
+        "first_party_source_stale",
     }
 )
 REQUIRED_CATEGORIES = {

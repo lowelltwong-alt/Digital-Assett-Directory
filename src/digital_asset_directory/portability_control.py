@@ -659,7 +659,17 @@ def validate_portability(repo_root: Path, *, now: datetime | None = None) -> dic
                         )
                     )
                 else:
-                    findings.append(_finding("stale_evidence", artifact))
+                    # Calendar expiry stays visible. It is a hard finding only
+                    # while the active policy revision lists it as a gate code.
+                    findings.append(
+                        _finding(
+                            "stale_evidence",
+                            artifact,
+                            severity="error"
+                            if "stale_evidence" in policy["objective_gate_codes"]
+                            else "warning",
+                        )
+                    )
     for artifact, card in artifact_cards.items():
         if card.get("binding_class") == "runtime_adapter":
             core = revision_cards.get(str(card.get("core_revision_id", "")))
@@ -804,6 +814,13 @@ def assess_lifecycle(
                 finding_codes = sorted(
                     set(finding_codes) | {"missing_exact_portability_binding"}
                 )
+    # Expired evidence cannot support promotion, activation, release, export or
+    # delivery of the bound artifact, even when the policy reports it as a warning.
+    if protected_transition and stage != "implementation_lease" and any(
+        row["code"] == "stale_evidence" and row["artifact_id"] in exact_artifacts
+        for row in validation["findings"]
+    ):
+        finding_codes = sorted(set(finding_codes) | {"stale_evidence_on_bound_artifact"})
     quarantine_codes = sorted({row["code"] for row in validation["quarantine"]})
     if applicable == "not_applicable" and not protected_transition:
         outcome = "not_applicable"
@@ -812,6 +829,7 @@ def assess_lifecycle(
         or eligibility.get("runtime_binding_requested")
         or "missing_exact_portability_binding" in finding_codes
         or "artifact_nonroutable" in finding_codes
+        or "stale_evidence_on_bound_artifact" in finding_codes
         or (protected_transition and quarantine_codes)
     ) and (protected_transition or validation["rollout_mode"] in {"enforce_new_or_worsened", "reviewed_active"}):
         outcome = "block"

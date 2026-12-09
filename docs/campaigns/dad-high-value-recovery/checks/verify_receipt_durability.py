@@ -338,10 +338,11 @@ def _read_repo_json(repo_root: Path, relative: str) -> tuple[dict[str, object], 
     root = repo_root.resolve(strict=True)
     if root not in resolved.parents or not resolved.is_file():
         raise ValueError(f"JSON path escaped repository or is not a file: {relative}")
-    value = _strict_json_loads(resolved.read_text(encoding="utf-8"))
+    data = resolved.read_bytes()
+    value = _strict_json_loads(data.decode("utf-8"))
     if not isinstance(value, dict):
         raise ValueError(f"JSON artifact must be an object: {relative}")
-    return value, f"sha256:{hashlib.sha256(resolved.read_bytes()).hexdigest()}"
+    return value, f"sha256:{hashlib.sha256(data).hexdigest()}"
 
 
 def _digest_without(value: dict[str, object], digest_field: str) -> str:
@@ -624,24 +625,35 @@ def resolve_case_binding_provenance(
 ) -> tuple[dict[str, object], list[str]]:
     """Bind the shared table to one checker-accepted J-500 receipt and file."""
 
-    table, errors = resolve_case_binding_table(repo_root, manifest)
-    if errors:
-        return {}, errors
+    _table, provenance, errors = resolve_case_binding_evidence(repo_root, manifest)
+    return provenance, errors
+
+
+def resolve_case_binding_evidence(
+    repo_root: Path, manifest: dict[str, Any]
+) -> tuple[dict[str, object], dict[str, object], list[str]]:
+    """Return table semantics and provenance bound to the same byte snapshot."""
+
     jobs = _manifest_jobs(manifest)
     j500 = jobs.get("J-500")
     if j500 is None:
-        return {}, ["case binding provenance requires manifest job J-500"]
+        return {}, {}, ["case binding provenance requires manifest job J-500"]
     table_paths = {
         str(job.get("case_execution", {}).get("binding_table", ""))
         for job in jobs.values()
         if isinstance(job.get("case_execution"), dict)
         and job.get("case_execution", {}).get("slots")
     }
+    if len(table_paths) != 1 or not next(iter(table_paths), ""):
+        return {}, {}, ["pilot stages must declare one shared case binding table path"]
     table_path = next(iter(table_paths), "")
     if table_path not in j500.get("outputs", []):
-        return {}, ["J-500 does not declare the shared binding table as an output"]
+        return {}, {}, ["J-500 does not declare the shared binding table as an output"]
     try:
-        _table_copy, table_file_digest = _read_repo_json(repo_root, table_path)
+        table, table_file_digest = _read_repo_json(repo_root, table_path)
+        table_errors = validate_case_binding_table(manifest, table)
+        if table_errors:
+            return {}, {}, table_errors
         relative_receipt = str(j500.get("receipt", ""))
         receipt_path = Path(relative_receipt)
         if (
@@ -656,7 +668,7 @@ def resolve_case_binding_provenance(
             raise ValueError("J-500 receipt escaped repository or is not a file")
         rows, j500_receipt_digest = _read_jsonl(resolved_receipt)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        return {}, [f"case binding J-500 provenance is unavailable: {exc}"]
+        return {}, {}, [f"case binding J-500 provenance is unavailable: {exc}"]
     latest = rows[-1]
     receipt_errors = validate_receipt(
         latest,
@@ -680,8 +692,8 @@ def resolve_case_binding_provenance(
     ) != ("pass", "complete", "complete"):
         errors.append("J-500 binding-table provenance is not accepted PASS")
     if errors:
-        return {}, sorted(set(errors))
-    return {
+        return {}, {}, sorted(set(errors))
+    return table, {
         "binding_table_path": table_path,
         "binding_table_file_digest": table_file_digest,
         "binding_table_digest": table.get("binding_table_digest"),
@@ -1156,10 +1168,8 @@ def validate_receipt(
         ):
             errors.append("atomic child output_digests must contain only its case envelope")
         if verify_files:
-            table, table_errors = resolve_case_binding_table(repo_root, manifest)
-            errors.extend(table_errors)
-            binding_provenance, provenance_errors = resolve_case_binding_provenance(
-                repo_root, manifest
+            table, binding_provenance, provenance_errors = (
+                resolve_case_binding_evidence(repo_root, manifest)
             )
             errors.extend(provenance_errors)
             matches = [
@@ -1566,6 +1576,11 @@ def validate_receipt_history(
     seen_attempts: set[object] = set()
     seen_checker_paths: set[object] = set()
     for number, row in enumerate(rows, start=1):
+        budgets = row.get("measured_budgets")
+        if not isinstance(budgets, dict) or budgets.get("attempt_number") != number:
+            errors.append(
+                f"line {number}: attempt_number must equal its one-based receipt position"
+            )
         attempt_id = row.get("attempt_id")
         checker_path = row.get("checker_record_path")
         attempt_key = attempt_id if isinstance(attempt_id, str) else repr(attempt_id)
@@ -1667,11 +1682,14 @@ def resolve_dependency_receipts(
             errors.append(f"dependency latest receipt is not accepted PASS: {dependency}")
             continue
         try:
-            checker_record, _checker_file_digest = _read_repo_json(
+            checker_record, checker_file_digest = _read_repo_json(
                 repo_root, str(latest.get("checker_record_path", ""))
             )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             errors.append(f"dependency {dependency}: checker record unavailable: {exc}")
+            continue
+        if checker_file_digest != latest.get("checker_record_digest"):
+            errors.append(f"dependency {dependency}: checker record changed after validation")
             continue
         if checker_record.get("disposition") != "pass":
             errors.append(f"dependency checker disposition is not pass: {dependency}")

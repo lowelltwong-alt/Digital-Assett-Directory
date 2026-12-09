@@ -317,7 +317,7 @@ def test_campaign_bridge_core_and_adapter_are_revision_bound_and_host_decoupled(
         ROOT, adapter
     )
     assert adapter["adapter_interface_digest"] == (
-        "sha256:7c4e9369c06ed709dde7b852dd70878ae799793d0035f2d8b4487e77fb1bac0e"
+        "sha256:cbd8c69cfc0ecd91906d00577fac944523fa141b2e5c915827d0ad9377a3aed6"
     )
     assert shell_adapter.MESH_BINDING_VALIDATOR_DIGEST == (
         "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9"
@@ -710,3 +710,69 @@ def test_intent_continuity_core_and_adapter_bind_current_sources() -> None:
         ROOT, adapter
     )
     assert adapter["adapter_interface_digest"] == "sha256:31663336b3f1917a81ce341b751392cae741aed6e9da2a86a9869c80759da628"
+
+
+def test_calendar_expiry_is_a_visible_warning_not_a_registry_wide_block() -> None:
+    before_any_expiry = datetime(2026, 7, 20, tzinfo=timezone.utc)
+    long_after = datetime(2031, 1, 1, tzinfo=timezone.utc)
+    early = pc.validate_portability(ROOT, now=before_any_expiry)
+    late = pc.validate_portability(ROOT, now=long_after)
+    stale = [row for row in late["findings"] if row["code"] == "stale_evidence"]
+    assert stale, "expired evidence must stay visible"
+    assert {row["severity"] for row in stale} == {"warning"}
+    assert not [row for row in early["findings"] if row["code"] == "stale_evidence"]
+
+    def hard(result):
+        codes = set(pc.load_policy(ROOT)[1]["objective_gate_codes"])
+        return {
+            (row["code"], row["artifact_id"])
+            for row in result["findings"]
+            if row["code"] in codes and row["code"] != "expired_exception"
+        }
+
+    # The passage of time alone adds no hard finding.
+    assert hard(late) == hard(early)
+
+
+def test_previous_policy_revision_still_treats_expiry_as_hard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry, active = pc.load_policy(ROOT)
+    previous = next(
+        row
+        for row in registry["policy_revisions"]
+        if row["revision_id"] == active["predecessor_revision_id"]
+    )
+    assert "stale_evidence" in previous["objective_gate_codes"]
+    assert "stale_evidence" not in active["objective_gate_codes"]
+    assert any(
+        row["policy_revision_id"] == active["revision_id"]
+        and row["previous_policy_revision_id"] == previous["revision_id"]
+        for row in registry["activation_decisions"]
+    )
+    monkeypatch.setattr(pc, "load_policy", lambda _root: (registry, previous))
+    result = pc.validate_portability(ROOT, now=datetime(2031, 1, 1, tzinfo=timezone.utc))
+    stale = [row for row in result["findings"] if row["code"] == "stale_evidence"]
+    assert stale and {row["severity"] for row in stale} == {"error"}
+    assert result["valid"] is False
+
+
+def test_expired_evidence_still_blocks_protected_transitions_of_the_bound_artifact() -> None:
+    arguments = dict(
+        task="Revise the reusable portability skill",
+        paths=["assets/agent-skills/portable-capability-governance/SKILL.md"],
+        artifact_ids=["skill:portable-capability-governance"],
+        protected_transition=True,
+    )
+    card = next(
+        row
+        for row in pc.load_registry(ROOT)["cards"]
+        if row["artifact_id"] == "skill:portable-capability-governance"
+    )
+    assert datetime.fromisoformat(card["fresh_until"]) < datetime.now(timezone.utc)
+    for stage in ("activation", "registry_promotion", "public_export"):
+        blocked = pc.assess_lifecycle(ROOT, stage=stage, **arguments)
+        assert blocked["gate_outcome"] == "block"
+        assert "stale_evidence_on_bound_artifact" in blocked["finding_codes"]
+    lease = pc.assess_lifecycle(ROOT, stage="implementation_lease", **arguments)
+    assert "stale_evidence_on_bound_artifact" not in lease["finding_codes"]
