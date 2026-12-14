@@ -1,4 +1,4 @@
-@AGENTS.md
+# Claude Code Instructions
 
 ## Claude Code integration
 
