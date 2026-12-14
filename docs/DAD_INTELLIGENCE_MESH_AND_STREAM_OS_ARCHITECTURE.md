@@ -44,7 +44,7 @@ asset-dir os capture --raw "cockpit needs a bottleneck lane"
 
 plus a drop-file fallback (`~/.dad/inbox.md`, one line per thought) for moments
 when even a CLI is too much. A **daily structuring routine** (tier:
-codex-luna / claude-haiku-4.5 - cheapest, per
+codex-luna / claude-haiku - cheapest, per
 `config/intelligence-routing-registry.json`) turns raw lines into structured
 workstream candidates via `dad-work-router`, links duplicates to existing
 workstreams instead of creating new ones, and queues ambiguous lines for a
@@ -117,9 +117,9 @@ deterministic signal says something changed.
 ### 2.1 Routing ladder
 
 `config/intelligence-routing-registry.json` is the kernel: vendor tiers
-(codex-luna/terra/sol/ultra; claude-haiku/sonnet-low..high/fable), task-class
+(codex-luna/terra/sol/astra/ultra; claude-haiku/sonnet-low..high/opus/fable), task-class
 default tiers, one-step escalation with recorded reasons, and **fail-closed
-human-approval gates for codex-ultra and claude-fable**. Fable is reserved for
+human-approval gates for codex-astra, codex-ultra and claude-fable**. Fable is reserved for
 the hardest, highest-leverage, highest-risk problems and top-of-ladder
 disagreement arbitration - never a default.
 

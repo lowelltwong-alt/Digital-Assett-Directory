@@ -27,6 +27,7 @@ def test_top_tiers_are_human_approval_gated() -> None:
         for tier in vendor["tiers"]
         if tier.get("requires_human_approval")
     }
+    assert "codex-astra" in gated
     assert "codex-ultra" in gated
     assert "claude-fable" in gated
     # The maximum rank of every vendor must be approval-gated: reserved
@@ -80,7 +81,7 @@ def test_recommend_start_tiers_is_advice_only_and_registry_bound() -> None:
     assert mechanical["advice_only"] is True
     assert mechanical["execution_authorized"] is False
     assert mechanical["task_class"] == "mechanical_edit_or_capture_structuring"
-    assert mechanical["recommended_start_tiers"] == ["codex-luna", "claude-haiku-4.5"]
+    assert mechanical["recommended_start_tiers"] == ["codex-luna", "claude-haiku"]
 
     standard = recommend_start_tiers("implement feature with tests", ROOT)
     assert standard["task_class"] == "standard_build_with_tests"
