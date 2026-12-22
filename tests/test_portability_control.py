@@ -709,7 +709,7 @@ def test_intent_continuity_core_and_adapter_bind_current_sources() -> None:
     assert adapter["adapter_interface_digest"] == pc._adapter_interface_digest(
         ROOT, adapter
     )
-    assert adapter["adapter_interface_digest"] == "sha256:31663336b3f1917a81ce341b751392cae741aed6e9da2a86a9869c80759da628"
+    assert adapter["adapter_interface_digest"] == "sha256:9ff88a8dda355bf566da23d581038e041619c4952f5f197a80c7e4ca1bf35a4d"
 
 
 def test_calendar_expiry_is_a_visible_warning_not_a_registry_wide_block() -> None:
@@ -741,15 +741,21 @@ def test_previous_policy_revision_still_treats_expiry_as_hard(
     previous = next(
         row
         for row in registry["policy_revisions"]
-        if row["revision_id"] == active["predecessor_revision_id"]
+        if row["revision_id"] == "portability-policy-revision:0.1.0"
     )
     assert "stale_evidence" in previous["objective_gate_codes"]
     assert "stale_evidence" not in active["objective_gate_codes"]
-    assert any(
-        row["policy_revision_id"] == active["revision_id"]
-        and row["previous_policy_revision_id"] == previous["revision_id"]
+    # Every later revision is reachable from the first through recorded,
+    # human-referenced activation decisions.
+    chain = {
+        row["previous_policy_revision_id"]: row["policy_revision_id"]
         for row in registry["activation_decisions"]
-    )
+        if row.get("previous_policy_revision_id")
+    }
+    cursor = previous["revision_id"]
+    while cursor in chain:
+        cursor = chain[cursor]
+    assert cursor == active["revision_id"]
     monkeypatch.setattr(pc, "load_policy", lambda _root: (registry, previous))
     result = pc.validate_portability(ROOT, now=datetime(2031, 1, 1, tzinfo=timezone.utc))
     stale = [row for row in result["findings"] if row["code"] == "stale_evidence"]

@@ -598,7 +598,7 @@ def _host_errors(
     contract_hosts = {str(row.get("host", "")) for row in contract.get("adapters", [])}
     if not contract_hosts.issubset(source_hosts):
         errors.append("first_party_source_coverage_stale")
-    today = datetime.now(timezone.utc).date()
+    today = clock.astimezone(timezone.utc).date()
     for row in contract.get("first_party_sources", []):
         try:
             checked = date.fromisoformat(str(row["checked_at"]))

@@ -1,7 +1,7 @@
 {
   "schema_version": "dad.portability_policy_registry.v1",
   "registry_id": "portability-policy-registry",
-  "active_policy_revision_id": "portability-policy-revision:0.2.0",
+  "active_policy_revision_id": "portability-policy-revision:0.3.0",
   "policy_revisions": [
     {
       "revision_id": "portability-policy-revision:0.1.0",
@@ -54,6 +54,46 @@
       "maximum_cockpit_decisions": 3,
       "unchanged_model_calls": 0,
       "content_digest": "sha256:78500c1b91423f0c783402d854f41317016a460144cd2f20b4629a59903c31ba"
+    },
+    {
+      "revision_id": "portability-policy-revision:0.3.0",
+      "predecessor_revision_id": "portability-policy-revision:0.2.0",
+      "rollout_mode": "enforce_new_or_worsened",
+      "objective_gate_codes": [
+        "missing_portability_disposition",
+        "stale_portability_disposition",
+        "undispositioned_governed_file",
+        "missing_exact_portability_binding",
+        "invalid_portability_card",
+        "normative_runtime_binding_in_core",
+        "normative_runtime_binding_in_source",
+        "normative_runtime_binding_in_request",
+        "confirmed_secret",
+        "sensitive_absolute_path",
+        "portable_source_unavailable",
+        "oversized_portable_source_unscanned",
+        "missing_core_parent",
+        "exception_decision_unverified",
+        "missing_independent_check",
+        "dependency_cycle",
+        "false_model_diversity_claim",
+        "unsafe_rollback",
+        "baseline_integrity_failure",
+        "content_digest_mismatch"
+      ],
+      "protected_transitions": [
+        "implementation_lease",
+        "activation",
+        "registry_promotion",
+        "reviewed_portable",
+        "protected_release",
+        "public_export",
+        "cross_repo_delivery"
+      ],
+      "legacy_review_trigger": "Material governed-contract revision, new finding, or increased scope. An expired exception is reported as an expired_exception warning and blocks every protected transition. Calendar-expired evidence is reported as a stale_evidence warning and blocks only protected transitions other than implementation_lease for the bound artifact.",
+      "maximum_cockpit_decisions": 3,
+      "unchanged_model_calls": 0,
+      "content_digest": "sha256:3fddc593e9dfda000ab8c667cac6230b2adcb844fbe1b7ac828712b4f664f8e4"
     }
   ],
   "activation_decisions": [
@@ -71,6 +111,14 @@
       "human_approval_ref": "project-chat:cmsg_01LRw9YTqLykHt24fdfhHhE8EedgQ1BjdTkvQKHisNdEX8:2026-12-09:option-a-date-expiry-is-warning",
       "activated_at": "2026-12-09T11:30:57-05:00",
       "previous_policy_revision_id": "portability-policy-revision:0.1.0",
+      "rollback_revalidation_required": true
+    },
+    {
+      "decision_id": "portability-activation-decision:2026-12-09-expired-exception-warning",
+      "policy_revision_id": "portability-policy-revision:0.3.0",
+      "human_approval_ref": "project-chat:cmsg_01LRw9YTqLykHt24fdfhHhE88ffSUrPumiDy1qMPBzkgMT:2026-12-09:validator-audit-row-2-expired-exception-warns-in-validate",
+      "activated_at": "2026-12-09T15:45:00-05:00",
+      "previous_policy_revision_id": "portability-policy-revision:0.2.0",
       "rollback_revalidation_required": true
     }
   ],

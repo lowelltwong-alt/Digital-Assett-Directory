@@ -121,7 +121,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_dependency_map.py",
-        "sha256": "sha256:52c9ee41489de9bce981fce060ea2b6be9ba1039f7c4abd5bf7ab8a48be7548a"
+        "sha256": "sha256:ff6bd46c2db815dc97c8dffe11724825200e622bffe7a85efae2a4b69b9730eb"
       }
     },
     {
@@ -352,7 +352,7 @@
         "kind": "python_symbol_sha256",
         "path": "src/digital_asset_directory/validation.py",
         "symbol": "validate_repo",
-        "sha256": "sha256:f8d5727a906cee0eaab258cf98060131ec975371190bec62a76e7eaca5c37be2"
+        "sha256": "sha256:e6441b7c78a1ef0699e67b8841baffaa687a391f5f9b9a031611f8387452a707"
       }
     },
     {

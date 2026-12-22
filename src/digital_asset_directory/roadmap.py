@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 import yaml
@@ -50,6 +51,32 @@ def _acceptance_paths(repo_root: Path, acceptance: dict[str, Any]) -> list[tuple
         for path in acceptance.get("required_outputs", [])
     ]
     return files + outputs
+
+
+def _gitignored_paths(repo_root: Path, paths: list[str]) -> set[str]:
+    """Return the subset of repo-relative paths that git ignores.
+
+    Ignored evidence is generated locally and never reaches a clean checkout,
+    so its absence there says nothing about the phase. Outside a git checkout,
+    or when git cannot answer, nothing is treated as ignored (fail closed).
+    """
+    if not paths:
+        return set()
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(repo_root), "check-ignore", "--stdin"],
+            # Bytes, not text: text mode would send CRLF on Windows and git
+            # would then match no path.
+            input=("\n".join(paths) + "\n").encode("utf-8"),
+            capture_output=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    if completed.returncode not in {0, 1}:
+        return set()
+    listed = completed.stdout.decode("utf-8", errors="replace").splitlines()
+    return {line.strip().strip('"') for line in listed if line.strip()}
 
 
 def _find_phase(repo_root: Path, phase_id: str) -> dict[str, Any]:
@@ -310,7 +337,10 @@ def check_roadmap(repo_root: Path, update: bool = True) -> dict[str, Any]:
         ]
         required = _acceptance_paths(repo_root, acceptance)
         present = [path for path, resolved in required if resolved.exists()]
-        missing = [path for path, resolved in required if not resolved.exists()]
+        absent = [path for path, resolved in required if not resolved.exists()]
+        ignored = _gitignored_paths(repo_root, absent)
+        not_checkable_here = [path for path in absent if path in ignored]
+        missing = [path for path in absent if path not in ignored]
         human_gates = [
             _normalize_human_gate(phase["id"], gate) for gate in acceptance.get("human_gates", [])
         ]
@@ -365,6 +395,7 @@ def check_roadmap(repo_root: Path, update: bool = True) -> dict[str, Any]:
             "computed_status": computed,
             "evidence": present,
             "missing": missing,
+            "evidence_not_checkable_here": not_checkable_here,
             "human_gates_verified": [gate["description"] for gate in verified_gates],
             "human_gates_boundary_deferred": [
                 gate["description"] for gate in deferred_gates
@@ -379,6 +410,16 @@ def check_roadmap(repo_root: Path, update: bool = True) -> dict[str, Any]:
             "status_warnings": status_warnings,
         }
         computed_by_phase[phase["id"]] = computed
+    # A real mismatch is a phase declared finished whose evidence does not
+    # support it. Phases still declared planned or active are in progress, so
+    # their computed status is information, not a contradiction.
+    result["status_mismatch_phase_ids"] = [
+        phase_id
+        for phase_id, row in result["phases"].items()
+        if row["declared_status"] in {"complete", "boundary_deferred"}
+        and row["declared_status"] != row["computed_status"]
+    ]
+    result["valid"] = not result["status_mismatch_phase_ids"]
     if update:
         write_json(repo_root / "roadmap" / "state.json", result)
     return result

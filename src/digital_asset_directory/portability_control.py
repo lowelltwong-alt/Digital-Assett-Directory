@@ -649,7 +649,15 @@ def validate_portability(repo_root: Path, *, now: datetime | None = None) -> dic
             parsed = datetime.fromisoformat(str(fresh).replace("Z", "+00:00"))
             if parsed.astimezone(timezone.utc) <= observed:
                 if card["binding_class"] == "environment_bound_exception":
-                    findings.append(_finding("expired_exception", artifact))
+                    findings.append(
+                        _finding(
+                            "expired_exception",
+                            artifact,
+                            severity="error"
+                            if "expired_exception" in policy["objective_gate_codes"]
+                            else "warning",
+                        )
+                    )
                 elif card.get("status") in _NONROUTABLE_STATUSES:
                     findings.append(
                         _finding(
@@ -821,6 +829,12 @@ def assess_lifecycle(
         for row in validation["findings"]
     ):
         finding_codes = sorted(set(finding_codes) | {"stale_evidence_on_bound_artifact"})
+    # An expired human-approved exception is a warning in routine validation
+    # and a hard stop at every protected transition, bound artifact or not.
+    if protected_transition and any(
+        row["code"] == "expired_exception" for row in validation["findings"]
+    ):
+        finding_codes = sorted(set(finding_codes) | {"expired_exception_at_protected_transition"})
     quarantine_codes = sorted({row["code"] for row in validation["quarantine"]})
     if applicable == "not_applicable" and not protected_transition:
         outcome = "not_applicable"
@@ -830,6 +844,7 @@ def assess_lifecycle(
         or "missing_exact_portability_binding" in finding_codes
         or "artifact_nonroutable" in finding_codes
         or "stale_evidence_on_bound_artifact" in finding_codes
+        or "expired_exception_at_protected_transition" in finding_codes
         or (protected_transition and quarantine_codes)
     ) and (protected_transition or validation["rollout_mode"] in {"enforce_new_or_worsened", "reviewed_active"}):
         outcome = "block"

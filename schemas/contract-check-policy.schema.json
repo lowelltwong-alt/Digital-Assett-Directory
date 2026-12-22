@@ -44,7 +44,19 @@
         "started": {"type": "string"},
         "review_after": {"type": "string"},
         "promotion_criteria": {"type": "string"},
-        "kill_criteria": {"type": "string"}
+        "kill_criteria": {"type": "string"},
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "decided_at", "decided_by", "decision_ref", "rationale"],
+          "properties": {
+            "outcome": {"enum": ["keep_advisory", "promote_to_enforce", "retire"]},
+            "decided_at": {"type": "string"},
+            "decided_by": {"type": "string"},
+            "decision_ref": {"type": "string"},
+            "rationale": {"type": "string"}
+          }
+        }
       }
     }
   }

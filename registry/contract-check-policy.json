@@ -28,6 +28,13 @@
     "started": "2026-07-17",
     "review_after": "2026-08-14",
     "promotion_criteria": "At least 4 weeks or 30 protected-path pushes observed in warn mode; false-positive rate under 5 percent of flagged pushes; cold-agent simulation produces the remediation message; human sign-off flips mode to enforce.",
-    "kill_criteria": "Persistent false positives on non-material changes, or the gate blocking urgent work without a workable bypass: downgrade to a preflight warning per docs/HARNESS_VS_DETERMINISTIC_ENFORCEMENT.md."
+    "kill_criteria": "Persistent false positives on non-material changes, or the gate blocking urgent work without a workable bypass: downgrade to a preflight warning per docs/HARNESS_VS_DETERMINISTIC_ENFORCEMENT.md.",
+    "decision": {
+      "outcome": "keep_advisory",
+      "decided_at": "2026-12-09",
+      "decided_by": "lowell",
+      "decision_ref": "project-chat:cmsg_01LRw9YTqLykHt24fdfhHhE88ffSUrPumiDy1qMPBzkgMT:validator-audit-row-10",
+      "rationale": "Probation closed. The check stays advisory: with a single owner, enforce mode would add friction without a second reviewer to benefit. Revisit if a second maintainer joins."
+    }
   }
 }
