@@ -1,0 +1,37 @@
+{
+  "schema_version": "dad.campaign.role_qualification.v1",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "status": "qualified_candidate",
+  "qualified_at": "2026-08-30T18:21:10Z",
+  "expires_at": "2026-11-19T23:59:59-05:00",
+  "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+  "qualification_method": "deterministic_contract_mesh_and_boundary_review",
+  "limitations": [
+    "Qualification is revision-bound candidate evidence, not a capability score.",
+    "A valid revision-8 mesh binding satisfies only its audit prerequisite and does not authorize H-010, J-100, campaign execution, external effects, or publication."
+  ],
+  "revalidation_triggers": [
+    "campaign revision, manifest digest, mesh binding, or qualification source change",
+    "role contract, source digest, adapter revision, authority, privacy, effect, runtime, or validator change",
+    "qualification expiry or independent-review challenge"
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This role qualification is local revision-8 prelaunch evidence only. It grants neither H-010 qualification authority nor campaign execution and cannot authorize any external, Git, GitHub, deployment, downstream, automation, cleanup, or launch effect.",
+  "role": "pilot-designer",
+  "profile_id": "campaign-role:pilot-designer:r8",
+  "qualified_revision_id": "campaign-role-revision:pilot-designer:r8",
+  "capabilities": [
+    "pre-result protocol freeze",
+    "case and cohort digest binding",
+    "metric and negative-control design"
+  ],
+  "source_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "docs/campaigns/dad-high-value-recovery/05_THREE_WORKFLOW_PILOT.md": "sha256:f5a36c6e34686ca240db4c8c6e8a788e4dfe990b705c3f960bff30a69b484988",
+    "docs/campaigns/dad-high-value-recovery/jobs/J-500_FREEZE_PILOT_PROTOCOL_AND_CASES.md": "sha256:678a0301f51fcb66ee674c25dca3ef63e925c57b2f6fdf63de3dd504f1257384"
+  }
+}

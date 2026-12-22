@@ -1,0 +1,166 @@
+{
+  "schema_version": "dad.campaign.prelaunch_qualification.v2",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "recorded_at": "2026-08-30T18:59:54Z",
+  "authorization_ref": "lowell_chat_2026-08-29_dad_revision_8_mesh_completeness_binding_39path",
+  "qualification_result": "pass_bounded_revision_8_mesh_completeness_prelaunch_only",
+  "mesh_binding": {
+    "validator_path": "C:/Users/lowel/.codex/skills/dad-manifest-graph-engineering/scripts/validate_agent_mesh_binding_envelope_v2.py",
+    "validator_digest": "sha256:8f0df5286b23c2ccf57b8f4774df7a82d6a4b9162429880ae504fd152ef67ec9",
+    "prior_envelope_path": "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v1.json",
+    "prior_envelope_raw_digest": "sha256:30f5d7ff3ebe2c25abbbedc660238fe571a29b5611719ad8704f7f3d05aae76f",
+    "current_envelope_path": "docs/campaigns/dad-high-value-recovery/mesh/mesh-binding-envelope.v2.json",
+    "current_envelope_raw_digest": "sha256:d67f418892fd287a3f237165a327e62c1a3117caca6fc1f574114c577d7d88df",
+    "current_envelope_object_digest": "sha256:a8356c43875ce87fd6b3d5d2bfbad28df7138bcf908f61be83555f868366964c",
+    "core_path": "docs/campaigns/dad-high-value-recovery/mesh/revision-8/agent-mesh.plan.v8.json",
+    "core_raw_digest": "sha256:09ed14a6035df33af30448bfbfc639802f9a1ec8fd30f244578efd53cb148816",
+    "core_object_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582",
+    "audit_path": "docs/campaigns/dad-high-value-recovery/mesh/revision-8/mesh-completeness-audit.v1.json",
+    "audit_raw_digest": "sha256:cc98d65f56459a50763b01c773ed5086469d2e1268b66603896c3f93b9023c62",
+    "audit_object_digest": "sha256:0e03b2f56f1e5e36ccb8879b0900cb0e010091fbc6bfdfd1af111ad6a26d8e9c",
+    "predecessor_core_raw_digest": "sha256:7abe419666c465ac057e8f5ad03d3c6f94428ff1a80b873d08534f47b271f0e1",
+    "predecessor_core_object_digest": "sha256:922b72fee8c72badc140e7de1e084755d9a97ed1ff8ac5a3f3616d0c9d926b56",
+    "required_gate": "audit_prerequisite_only_other_gates_unverified",
+    "planning_allowed": true,
+    "audit_prerequisite_satisfied": true,
+    "execution_authorized": false,
+    "h010_qualification_authority": false,
+    "mutation_performed": false
+  },
+  "bridge_contract": {
+    "controller_revision": "portability-card-revision:library-campaign-packet-controller:0.3.3",
+    "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+    "adapter_interface_digest": "sha256:26c55fc36a2260f9fae4fefb913c2f3c1b413040a8b71cde56674875ab4c65ab",
+    "registry_raw_digest": "sha256:9dc52a6aa99ef29f1bfb77c265a87e8a79a30811475faec7fc9f2c08ea356bff",
+    "outcomes": [
+      "blocked",
+      "ready-manual"
+    ],
+    "live_mesh_validation_required": true,
+    "fixture_injection_private_to_python_api": true,
+    "new_executor_added": false,
+    "execution_authorized": false,
+    "dispatch_allowed": false
+  },
+  "role_qualifications": [
+    {
+      "role": "bounded-writer",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/bounded-writer-revision-8.json",
+      "digest": "sha256:f3b8af55a3acbd0799bf921392dd1583538e29773968871c36f5b606abbf8db6"
+    },
+    {
+      "role": "campaign-owner",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/campaign-owner-revision-8.json",
+      "digest": "sha256:9735257fd526f406dac00021f0c474f6b04a302445517ea064ed466c72a6fcef"
+    },
+    {
+      "role": "ci-stability-observer",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/ci-stability-observer-revision-8.json",
+      "digest": "sha256:3a6471231401263ad09e1da4d73dc2970637dd143547f86463c40b829f2a39bb"
+    },
+    {
+      "role": "independent-checker",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/independent-checker-revision-8.json",
+      "digest": "sha256:b6c90fda5081c99b0ad15c7f86ed5ff56d0a7416f7abb6b40c8d121bf021bae3"
+    },
+    {
+      "role": "pilot-designer",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-designer-revision-8.json",
+      "digest": "sha256:dd7b9a2ab8168d7be78669580b8ed9305774570959d6a110b3f320be3d0cdc9c"
+    },
+    {
+      "role": "pilot-producer",
+      "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/qualifications/pilot-producer-revision-8.json",
+      "digest": "sha256:c08033b9f7d45c5279f77cc18dbf36bcdd83def24d512fa8a0365d78431787a0"
+    }
+  ],
+  "validation_input_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "docs/campaigns/dad-high-value-recovery/checks/validate_campaign_consistency.py": "sha256:ce1de9d2501f64d1ea8ddaeb64daf5420d19530df91975ddccb015cef3fb2e5e",
+    "registry/portable-capability-registry.json": "sha256:9dc52a6aa99ef29f1bfb77c265a87e8a79a30811475faec7fc9f2c08ea356bff",
+    "src/digital_asset_directory/campaign_codex_shell_adapter.py": "sha256:f07eb9c29f7f51451c46e4387fb74863de244f6e3cb2cda1518c03047f70b9bd",
+    "tests/test_campaign_controller.py": "sha256:851b920b93e60729d25836a52a7ac58a441a272ab6f884dc794356e80ab9cf6b",
+    "tests/test_portability_control.py": "sha256:f38bcb1777d3ac8d0d8399a664141e5f44c5f790c3becdae62b0b1c0c7f1a180"
+  },
+  "validation_results": [
+    {
+      "check": "focused controller, receipt, Portfolio, authority, attempt-journal, and portability suite",
+      "result": "pass: 186 passed; 1 optional-runtime skip",
+      "cache_writes_disabled": true
+    },
+    {
+      "check": "complete repository pytest suite",
+      "result": "pass: terminal 100 percent; no failures; 1 optional-runtime skip",
+      "cache_writes_disabled": true
+    },
+    {
+      "check": "campaign static schema validator",
+      "result": "pass: long_run_campaign.v2; specification only"
+    },
+    {
+      "check": "campaign consistency validator",
+      "result": "pass: packets, digests, CI split, atomic slots, budgets, receipt contract, and mesh snapshot"
+    },
+    {
+      "check": "revision-8 mesh core validator",
+      "result": "pass",
+      "object_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582"
+    },
+    {
+      "check": "revision-8 mesh completeness audit validator",
+      "result": "pass",
+      "object_digest": "sha256:0e03b2f56f1e5e36ccb8879b0900cb0e010091fbc6bfdfd1af111ad6a26d8e9c"
+    },
+    {
+      "check": "revision-8 live binding-envelope validator",
+      "result": "pass",
+      "object_digest": "sha256:a8356c43875ce87fd6b3d5d2bfbad28df7138bcf908f61be83555f868366964c"
+    },
+    {
+      "check": "Ruff over changed Python implementation and regressions",
+      "result": "pass"
+    },
+    {
+      "check": "portable-capability validation",
+      "result": "valid; zero hard findings; zero quarantine; one unchanged archival warning"
+    }
+  ],
+  "dry_run": {
+    "path": "docs/campaigns/dad-high-value-recovery/checks/evidence/launch/prelaunch-dry-run-revision-8.json",
+    "digest": "sha256:b51c81c4afce6eb1173634d6fdc1a8c85c27efe8a7ec24b62ac0dc698916e9d6",
+    "status": "blocked",
+    "packet_digest": "sha256:68cb8ce4a18dda5527d23ca1a1c4bc0272e113d47f14a2cde240121355e4370c",
+    "evidence_snapshot_digest": "sha256:0cbc22458281f898a01cf7458243a2718dcbd8cad3885e29e15f86fc9813cec0",
+    "source_or_qualification_stale_reasons": [],
+    "blocker_classes": [
+      "missing exact revision-8 execution authorization",
+      "missing exact Portfolio OS lease and ready-manual dispatch binding"
+    ],
+    "all_seven_effect_counters_zero": true,
+    "execution_authorized": false,
+    "dispatch_allowed": false
+  },
+  "incident_response": {
+    "trigger": "focused validation exposed a missing temporary module registration and two stale test expectations",
+    "actual_impact": "local validation failures only; production remained fail-closed and no effect occurred",
+    "potential_impact": "moderate release-availability blocker if undetected",
+    "root_cause": "verified bytes were executed in a ModuleType absent from sys.modules during dataclass decoration; tests assumed an internal reason escaped the public boundary and failed to bind explicit prior-revision evidence",
+    "sibling_audit": "similar receipt-checker loaders have no currently affected dataclass or relative-import target; generic hardening is future work outside this repair",
+    "capa": "temporarily register the uniquely named verified module with occupied-slot rejection and identity-safe cleanup; validate raw and public error layers; bind the stale-evidence regression to the explicit revision-7 identity",
+    "regression_result": "focused incident nodes pass and all seven dry-run effect counters remain zero",
+    "status": "READY"
+  },
+  "limitations": [
+    "This proves a bounded local prelaunch control candidate, not business value or campaign execution.",
+    "A passing mesh audit is only one prerequisite and cannot grant H-010 or J-100 authority.",
+    "No exact revision-8 H-010, execution authorization, Portfolio lease, or ready-manual dispatch exists.",
+    "No campaign job, downstream mutation, publication, deployment, or launch was performed.",
+    "Sibling verified-module loaders are not currently broken; generalized hardening remains a separately authorized preventive task."
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This qualification accepts only the bounded local revision-8 prelaunch repair. It does not authorize H-010, J-100, campaign launch, staging, commit, push, PR mutation, merge, deployment, downstream or enrollment mutation, plugins, global settings, automation, branch deletion, cleanup, reset, rebase, force operation, secret access, or any destructive effect."
+}

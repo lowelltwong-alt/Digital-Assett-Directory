@@ -1,0 +1,36 @@
+{
+  "schema_version": "dad.campaign.role_qualification.v1",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "manifest_digest": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+  "status": "qualified_candidate",
+  "qualified_at": "2026-08-30T18:21:10Z",
+  "expires_at": "2026-11-19T23:59:59-05:00",
+  "adapter_revision": "dad-campaign-codex-shell-adapter:0.3.3-prelaunch",
+  "qualification_method": "deterministic_contract_mesh_and_boundary_review",
+  "limitations": [
+    "Qualification is revision-bound candidate evidence, not a capability score.",
+    "A valid revision-8 mesh binding satisfies only its audit prerequisite and does not authorize H-010, J-100, campaign execution, external effects, or publication."
+  ],
+  "revalidation_triggers": [
+    "campaign revision, manifest digest, mesh binding, or qualification source change",
+    "role contract, source digest, adapter revision, authority, privacy, effect, runtime, or validator change",
+    "qualification expiry or independent-review challenge"
+  ],
+  "candidate_only": true,
+  "execution_authorized": false,
+  "dispatch_allowed": false,
+  "authority_boundary": "This role qualification is local revision-8 prelaunch evidence only. It grants neither H-010 qualification authority nor campaign execution and cannot authorize any external, Git, GitHub, deployment, downstream, automation, cleanup, or launch effect.",
+  "role": "campaign-owner",
+  "profile_id": "campaign-role:campaign-owner:r8",
+  "qualified_revision_id": "campaign-role-revision:campaign-owner:r8",
+  "capabilities": [
+    "exact human-gate routing",
+    "budget and stop-state oversight",
+    "bounded lifecycle decision handoff"
+  ],
+  "source_digests": {
+    "docs/campaigns/dad-high-value-recovery/campaign.json": "sha256:586fefcab512935d3e0ed0acb3f3480326bef8a2a4096fbf2e9fd46ffbe9a865",
+    "docs/campaigns/dad-high-value-recovery/campaign.md": "sha256:49012fee0ef4f061af42dd6ca320d4f64c8948e9b9ed491319b88d42d8bc8547"
+  }
+}

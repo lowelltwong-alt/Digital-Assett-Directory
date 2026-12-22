@@ -6,9 +6,9 @@
 # governance action (honors the agent_session_reaper F2/G5 boundary).
 janitor:
   session_reap:
-    apply: false          # set true to auto-close provably-idle sessions
+    apply: true           # set true to auto-close provably-idle sessions
     idle_hours: 24        # only auto-close sessions idle at least this long (margin above the 6h dry-run flag)
-    approval_ref: ""      # REQUIRED when apply=true: a named human approval. A blank
+    approval_ref: "project-chat:cmsg_01LRw9YTqLykHt24fdfhHhE8VosfLWJFmrx18AYuhZnb6t:2026-12-09:yes-close-after-24-hours-idle"  # REQUIRED when apply=true: a named human approval. A blank
                           # ref does NOT authorize reaping (the flag alone is not the gate).
   worktree_prune:
     apply: true           # `git worktree prune`: removes admin metadata for already-deleted worktree dirs only

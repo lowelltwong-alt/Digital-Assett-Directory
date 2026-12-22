@@ -1,0 +1,41 @@
+{
+  "schema_version": "dad.task_local_agent_mesh_binding_envelope.v2",
+  "binding_id": "dad:agent-mesh-binding:dad-high-value-recovery",
+  "revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v2",
+  "supersedes_revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v1",
+  "phase": "preflight",
+  "status": "pass",
+  "changed_dimensions": [],
+  "core_binding": {
+    "ref": "revision-8/agent-mesh.plan.v8.json",
+    "raw_digest": "sha256:09ed14a6035df33af30448bfbfc639802f9a1ec8fd30f244578efd53cb148816",
+    "object_digest": "sha256:95ff823cd09da42bcbbf3cf164fa8c3260ed9c423aeb2e911883f097c6eae582",
+    "mesh_id": "dad:agent-mesh:dad-high-value-recovery",
+    "task_id": "dad-high-value-recovery-v1",
+    "revision_id": "dad:agent-mesh-revision:dad-high-value-recovery:v8",
+    "phase": "planning",
+    "status": "planned"
+  },
+  "audit_binding": {
+    "ref": "revision-8/mesh-completeness-audit.v1.json",
+    "raw_digest": "sha256:cc98d65f56459a50763b01c773ed5086469d2e1268b66603896c3f93b9023c62",
+    "object_digest": "sha256:0e03b2f56f1e5e36ccb8879b0900cb0e010091fbc6bfdfd1af111ad6a26d8e9c",
+    "audit_id": "dad:mesh-completeness-audit:dad-high-value-recovery",
+    "revision_id": "dad:mesh-completeness-audit-revision:dad-high-value-recovery:v1"
+  },
+  "prior_binding": {
+    "binding_id": "dad:agent-mesh-binding:dad-high-value-recovery",
+    "revision_id": "dad:agent-mesh-binding-revision:dad-high-value-recovery:v1",
+    "ref": "mesh-binding-envelope.v1.json",
+    "raw_digest": "sha256:30f5d7ff3ebe2c25abbbedc660238fe571a29b5611719ad8704f7f3d05aae76f",
+    "object_digest": "sha256:3844b36b56abc87433dbff172361fb913cb333188d193e6fcf3606fe6e9a31ad"
+  },
+  "authority": {
+    "source_authority": "The DAD repository, frozen R7 core, exact R8 authorization, and named human gates retain authority.",
+    "execution_authority": false,
+    "h010_qualification_authority": false,
+    "human_gate_required": true,
+    "runtime_dispatch_authority": "none"
+  },
+  "manifest_digest": "sha256:a8356c43875ce87fd6b3d5d2bfbad28df7138bcf908f61be83555f868366964c"
+}

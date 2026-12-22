@@ -322,3 +322,164 @@ def test_graph_mcp_cli_help_exposes_stdio_server():
 
     assert result.exit_code == 0, result.output
     assert "stdio" in result.output.lower()
+
+
+def test_all_tool_descriptors_declare_output_and_effects(tmp_path: Path):
+    from jsonschema import Draft202012Validator
+
+    tools = DADGraphMCPServer(_mcp_hub(tmp_path)).list_tools()
+    assert len(tools) == 11
+    for tool in tools:
+        Draft202012Validator.check_schema(tool["outputSchema"])
+        assert tool["outputSchema"]["required"]
+        persists = tool["name"].endswith("result_record")
+        assert tool["annotations"]["readOnlyHint"] is (not persists)
+        assert tool["annotations"]["destructiveHint"] is False
+        assert tool["annotations"]["openWorldHint"] is False
+        if tool["name"].endswith("packet_prepare"):
+            assert tool["annotations"]["idempotentHint"] is False
+
+
+def test_live_graph_and_lifecycle_outputs_match_advertised_schemas(tmp_path: Path):
+    from jsonschema import validate
+
+    server = DADGraphMCPServer(_mcp_hub(tmp_path))
+    schemas = {t["name"]: t["outputSchema"] for t in server.list_tools()}
+    registry = json.loads((server.hub_root / "registry/graph-surface-registry.json").read_text())
+    surface_id = next(row["surface_id"] for row in registry["surfaces"]
+                      if "lesson-graph" in str(row))
+    calls = [
+        ("dad_graph_surface_status", {}),
+        ("dad_graph_get_node", {"surface_id": surface_id, "node_id": "lesson:alpha"}),
+        ("dad_graph_neighbors", {"surface_id": surface_id, "node_id": "lesson:alpha"}),
+        ("dad_graph_search_nodes", {"surface_id": surface_id, "query": "Alpha"}),
+    ]
+    for name, args in calls:
+        result = server.call_tool(name, args)
+        validate(result["structuredContent"], schemas[name])
+        assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+    digest = "sha256:" + "a" * 64
+    packet = server.call_tool("dad_lifecycle_packet_prepare", {
+        "request_id": "schema-test", "action_kind": "postflight", "repository_id": "dad",
+        "source_snapshot_digest": digest, "expected_preconditions_digest": digest,
+        "approval_ref": "test:approval",
+    })["structuredContent"]
+    validate(packet, schemas["dad_lifecycle_packet_prepare"])
+    result = server.call_tool("dad_lifecycle_result_record", {
+        "packet": packet, "result_status": "verified", "before_snapshot_digest": digest,
+        "after_snapshot_digest": digest, "worker_id": "worker", "checker_id": "checker",
+        "evidence_refs": ["test:schema"],
+    })
+    validate(result["structuredContent"], schemas["dad_lifecycle_result_record"])
+    assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+
+
+@pytest.mark.parametrize("status", ["verified", "failed", "aborted", "deduplicated"])
+def test_recovery_result_schema_preserves_existing_statuses(status):
+    from jsonschema import validate
+    from digital_asset_directory.mcp_server import _tool_output_schema
+
+    validate({"status": status, "result_id": "result:test", "packet_id": "packet:test",
+              "decision_id": "decision:test", "execution_authorized": False},
+             _tool_output_schema("dad_recovery_result_record"))
+
+
+def test_tool_result_text_and_structured_content_share_redaction():
+    from digital_asset_directory.mcp_server import _tool_result
+
+    result = _tool_result({"nested": {"api_key": "do-not-return", "path": "C:\\private\\data"},
+                           "execution_authorized": False})
+    assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+    assert "do-not-return" not in result["content"][0]["text"]
+    assert "C:" not in result["content"][0]["text"]
+    assert result["structuredContent"]["execution_authorized"] is False
+
+
+def test_dependency_outputs_match_advertised_schemas():
+    from jsonschema import validate
+
+    server = DADGraphMCPServer(ROOT)
+    schemas = {t["name"]: t["outputSchema"] for t in server.list_tools()}
+    for name, arguments in [
+        ("dad_mcp_dependency_status", {}),
+        ("dad_mcp_dependency_refresh_candidate", {}),
+        ("dad_mcp_dependency_impact", {"node_id": "mcp.node.registry.graph-surfaces"}),
+    ]:
+        result = server.call_tool(name, arguments)
+        validate(result["structuredContent"], schemas[name])
+        assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+
+
+def test_recovery_tools_use_real_contract_and_reject_self_check(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+    from jsonschema import validate
+    from digital_asset_directory import cli, mcp_server, portfolio_recovery
+    from digital_asset_directory.mcp_server import MCPError
+    from test_portfolio_recovery import T0, _record, _shaping
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return T0 + timedelta(minutes=1)
+
+    shaping, case_id, revision, choices = _shaping()
+    recorded = _record(tmp_path, shaping, case_id, revision, choices[0], command_id="schema-decision")
+    monkeypatch.setattr(cli, "_cfg", lambda **kwargs: SimpleNamespace(repo_root=tmp_path))
+    monkeypatch.setattr(cli, "_rebuild_current_recovery_shaping", lambda cfg: ({}, {}, {}, shaping, {}))
+    monkeypatch.setattr(mcp_server, "datetime", Clock)
+    monkeypatch.setattr(portfolio_recovery, "datetime", Clock)
+    server = DADGraphMCPServer(tmp_path)
+    schemas = {t["name"]: t["outputSchema"] for t in server.list_tools()}
+    result = server.call_tool("dad_recovery_packet_prepare", {"decision_id": recorded["decision_id"]})
+    packet = result["structuredContent"]
+    validate(packet, schemas["dad_recovery_packet_prepare"])
+    assert json.loads(result["content"][0]["text"]) == packet
+    arguments = dict(packet=packet, result_status="verified", before_snapshot_digest="sha256:" + "4" * 64,
+                     after_snapshot_digest="sha256:" + "5" * 64, worker_id="worker", checker_id="worker",
+                     evidence_refs=["test:mcp:recovery"], command_id="schema-result")
+    with pytest.raises(MCPError, match="Recovery result was rejected"):
+        server.call_tool("dad_recovery_result_record", arguments)
+    arguments["checker_id"] = "checker"
+    for expected in ["verified", "deduplicated"]:
+        result = server.call_tool("dad_recovery_result_record", arguments)
+        validate(result["structuredContent"], schemas["dad_recovery_result_record"])
+        assert result["structuredContent"]["status"] == expected
+        assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+
+
+def test_direct_calls_cannot_grant_lifecycle_authority_or_private_resource_access(tmp_path):
+    from digital_asset_directory.mcp_server import MCPError
+
+    server = DADGraphMCPServer(_mcp_hub(tmp_path))
+    with pytest.raises(MCPError, match="Unexpected lifecycle packet argument"):
+        server.call_tool("dad_lifecycle_packet_prepare", {"execution_authorized": True})
+    with pytest.raises(MCPError, match="not approved"):
+        server.read_resource("dad://recovery/candidates")
+    with pytest.raises(MCPError, match="not approved"):
+        server.read_resource("dad://plans/search")
+
+
+def test_every_tool_rejects_unknown_and_missing_arguments_as_mcp_errors(tmp_path):
+    from digital_asset_directory.mcp_server import MCPError
+
+    server = DADGraphMCPServer(_mcp_hub(tmp_path))
+    tools = server.list_tools()
+    assert len(tools) == 11
+    for tool in tools:
+        schema = tool["inputSchema"]
+        assert schema["additionalProperties"] is False
+        # Unknown keys never reach an implementation as keyword arguments.
+        with pytest.raises(MCPError) as unknown:
+            server.call_tool(tool["name"], {"execution_authorized": True})
+        assert unknown.value.code == -32602
+        if schema.get("required"):
+            with pytest.raises(MCPError, match="Missing required tool argument") as missing:
+                server.call_tool(tool["name"], {})
+            assert missing.value.code == -32602
+    # JSON-RPC dispatch reports the same invalid-params error, not an internal error.
+    response = server.handle_request({
+        "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+        "params": {"name": "dad_graph_search_nodes", "arguments": {"surface_id": "x", "query": "y", "shell": "z"}},
+    })
+    assert response["error"]["code"] == -32602

@@ -1,0 +1,27 @@
+{
+  "schema_version": "dad.campaign.mesh_scope_snapshot.v1",
+  "scope_id": "dad:mesh-scope:dad-high-value-recovery:revision-8",
+  "campaign_id": "dad-high-value-recovery-v1",
+  "campaign_revision": "8-mesh-completeness-binding-candidate-20260829",
+  "authorization_ref": "lowell_chat_2026-08-29_dad_revision_8_mesh_completeness_binding_39path",
+  "authorized_path_count": 39,
+  "baseline_manifest": {
+    "digest": "sha256:7df55ade8c0a5a9fdea70df8ec8f33a64c35a206458238fac01d5be84745ef27",
+    "payload_bytes": 4202,
+    "present_path_count": 9,
+    "absent_path_count": 30,
+    "encoding": "ordinal path order; path<TAB>sha256-or-ABSENT<LF>; UTF-8 without BOM; final LF"
+  },
+  "frozen_boundaries": {
+    "revision_7_core_raw_digest": "sha256:7abe419666c465ac057e8f5ad03d3c6f94428ff1a80b873d08534f47b271f0e1",
+    "revision_7_core_object_digest": "sha256:922b72fee8c72badc140e7de1e084755d9a97ed1ff8ac5a3f3616d0c9d926b56",
+    "evidence_index_raw_digest": "sha256:610c459abf9d62258d8fc5c4d6642b8230581faba7e2b9f48b3efaed5c969808",
+    "handoff_raw_digest": "sha256:61a0235e9916e66d06fb9506042710dc87d89814b87a18ef9b537eb3705f908f",
+    "supersession_map_raw_digest": "sha256:75d35600fc164d5da77e9662454455a70bbdc988a3364a9fbc73d533f9323b37",
+    "navigation_evidence_directory": "absent"
+  },
+  "scope_statement": "Bind only the authorized revision-8 planning/audit prerequisite. Preserve every campaign job, protected navigation path, human gate, and execution boundary.",
+  "candidate_only": true,
+  "execution_authorized": false,
+  "h010_qualification_authority": false
+}

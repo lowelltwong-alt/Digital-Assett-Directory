@@ -236,8 +236,9 @@ from .portfolio_continuity_runtime import (
 )
 from .portfolio_continuity_search import search_continuity_all_sources
 from .portfolio_continuity_hook_benchmark import (
+    collect_hook_scale_evidence,
+    qualify_hook_scale_evidence,
     run_hook_performance_benchmark,
-    run_hook_scale_harness,
     validate_hook_performance_evidence,
     write_hook_performance_evidence,
     write_hook_scale_evidence,
@@ -5874,17 +5875,25 @@ def branch_disposition_command(
         help="Widen the error scope to stale unmerged branches touching "
         "registry/, decisions/, or docs/ (otherwise they are a watchlist warning).",
     ),
+    strict: bool = typer.Option(
+        False,
+        "--strict",
+        help="Exit 2 when a branch lacks a current disposition. The default "
+        "reports findings and exits 0, because the answer depends on which "
+        "local branches exist on this machine.",
+    ),
     hub: Optional[Path] = typer.Option(None),
 ) -> None:
-    """Read-only check that stranded preserve/checkpoint branches carry a recorded human disposition."""
+    """Read-only report on stranded preserve/checkpoint branches lacking a recorded human disposition."""
     cfg = _cfg(hub=hub)
     result = check_branch_dispositions(
         cfg.repo_root,
         window_days=window_days,
         include_sensitive_diff_scope=include_sensitive_diff,
     )
+    result["advisory"] = not strict
     console.print_json(data=result)
-    if not result["valid"]:
+    if strict and not result["valid"]:
         raise typer.Exit(2)
 
 
@@ -5980,6 +5989,8 @@ def roadmap_check(hub: Optional[Path] = typer.Option(None), no_update: bool = Fa
     cfg = _cfg(hub=hub)
     result = check_roadmap(cfg.repo_root, update=not no_update)
     console.print_json(data=result)
+    if not result["valid"]:
+        raise typer.Exit(1)
 
 
 @roadmap_app.command("human-gate-review-packet")
@@ -12958,8 +12969,9 @@ def portfolio_continuity_benchmark_hook_scale(
 
     repo_root = find_repo_root(Path.cwd()).resolve()
     try:
-        evidence = run_hook_scale_harness(repo_root)
+        evidence = collect_hook_scale_evidence(repo_root)
         write_hook_scale_evidence(output.resolve(), evidence)
+        qualify_hook_scale_evidence(repo_root, evidence)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     console.print_json(data=evidence)

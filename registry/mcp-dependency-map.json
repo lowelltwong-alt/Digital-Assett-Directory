@@ -60,7 +60,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_server.py",
-        "sha256": "sha256:0c6d3e8611b87602b38ead1bd8fad8fd4b566d7f495e91551f7cbaf626c45852"
+        "sha256": "sha256:81207efcd1e2c333d3f0e9c8c567ca885dfcc0d224e8dc1cfd9d9c48307450f8"
       }
     },
     {
@@ -85,7 +85,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_server.py",
-        "sha256": "sha256:0c6d3e8611b87602b38ead1bd8fad8fd4b566d7f495e91551f7cbaf626c45852"
+        "sha256": "sha256:81207efcd1e2c333d3f0e9c8c567ca885dfcc0d224e8dc1cfd9d9c48307450f8"
       }
     },
     {
@@ -121,7 +121,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "src/digital_asset_directory/mcp_dependency_map.py",
-        "sha256": "sha256:f1cd29d05b2c3ed32557cebe7c1274d5ef9ac729d60e06400ea9eeb2988030e5"
+        "sha256": "sha256:ff6bd46c2db815dc97c8dffe11724825200e622bffe7a85efae2a4b69b9730eb"
       }
     },
     {
@@ -190,7 +190,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "schemas/mcp-dependency-map.schema.json",
-        "sha256": "sha256:142e598bbfa6f95e9db535d7443933b15531aeb5dc8ff06652b7575b2c8617c3"
+        "sha256": "sha256:f3df64ba6316ff67c296bb29a531e6758c7de0b8e83489d3414a6344c1aca3c2"
       }
     },
     {
@@ -247,7 +247,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "docs/MCP_FIRST_INTEGRATION_POLICY.md",
-        "sha256": "sha256:550f20e3cf251243b41ca5b3a6ad0c157cbe6fd21a47d64497e4a70e6326f4d2"
+        "sha256": "sha256:cf8ae891116fb146c36fea34d391f01a176e39d27c9aa96f93078afa1c397ba5"
       }
     },
     {
@@ -339,7 +339,7 @@
       "fingerprint": {
         "kind": "exact_sha256",
         "path": "tests/test_mcp_dependency_map.py",
-        "sha256": "sha256:400ba1043e5dda514bb2f29dafdf2f9e3970ebf33656e908240d45a293d54709"
+        "sha256": "sha256:5697fdeccf8aef456f67a117318e31d9bacb99f0e48492cd20182e958a4037e6"
       }
     },
     {
@@ -352,7 +352,7 @@
         "kind": "python_symbol_sha256",
         "path": "src/digital_asset_directory/validation.py",
         "symbol": "validate_repo",
-        "sha256": "sha256:ec75239adbc1fd10f966990a0dc68d3e6c7ab07ced6119f2c478af08f114e42d"
+        "sha256": "sha256:e6441b7c78a1ef0699e67b8841baffaa687a391f5f9b9a031611f8387452a707"
       }
     },
     {
@@ -747,7 +747,7 @@
     "repository_validation_gate": {
       "path": "src/digital_asset_directory/validation.py",
       "function": "validate_repo",
-      "status_field": "current_claims_allowed"
+      "status_field": "structural_claims_allowed"
     },
     "consumer_node_ids": [
       "mcp.node.host-adapter.installed-evidence",

@@ -230,10 +230,23 @@ def test_branch_disposition_cli_exit_codes(tmp_path: Path, monkeypatch: pytest.M
     repo = _repo_with_stale_preserve_branch(tmp_path)
     monkeypatch.setattr(cli, "_cfg", lambda **_kwargs: SimpleNamespace(repo_root=repo))
 
-    result = CliRunner().invoke(cli.app, ["branch-disposition"])
+    # Advisory by default: the answer depends on this machine's local
+    # branches, so the report is visible but never gates.
+    advisory = CliRunner().invoke(cli.app, ["branch-disposition"])
+    assert advisory.exit_code == 0
+    assert ISSUE_STRANDED in advisory.output
 
-    assert result.exit_code == 2
-    assert ISSUE_STRANDED in result.output
+    strict = CliRunner().invoke(cli.app, ["branch-disposition", "--strict"])
+    assert strict.exit_code == 2
+    assert ISSUE_STRANDED in strict.output
+
+
+def test_repo_validation_does_not_depend_on_local_branches():
+    import inspect
+
+    from digital_asset_directory import validation
+
+    assert "check_branch_dispositions" not in inspect.getsource(validation)
 
 
 def _tip_sha(repo: Path, ref: str) -> str:

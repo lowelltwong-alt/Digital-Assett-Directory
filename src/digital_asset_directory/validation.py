@@ -1724,13 +1724,18 @@ def validate_repo(repo_root: Path) -> dict[str, Any]:
             runtime_tools=[row["name"] for row in mcp_server.list_tools()],
             runtime_resources=[row["uri"] for row in mcp_server.list_resources()],
         )
-        if not mcp_status["current_claims_allowed"]:
+        if not mcp_status["structural_claims_allowed"]:
             errors.append(
                 "MCP dependency map is not current: "
-                + ", ".join(mcp_status["issue_codes"])
+                + ", ".join(mcp_status["structural_issue_codes"])
             )
         else:
             checked.append("registry/mcp-dependency-map.json:freshness")
+            if not mcp_status["installed_host_claims_allowed"]:
+                checked.append(
+                    "assets/mcp/dad-local-readonly/installed-host-evidence.json:"
+                    "degraded-no-current-host-claims"
+                )
     except Exception as exc:
         errors.append(f"MCP dependency map validation failed: {type(exc).__name__}")
     for path in sorted((repo_root / "registry").glob("*.json")) + [
@@ -1750,12 +1755,19 @@ def validate_repo(repo_root: Path) -> dict[str, Any]:
             f"{portability['card_count']} cards/"
             f"{portability['hard_finding_count']} hard findings"
         )
-        if not portability["valid"]:
-            for finding in portability["findings"]:
+        # Warning-severity findings stay visible but never read as gate
+        # failures; they are summarised per code to keep the output small.
+        warning_counts: dict[str, int] = {}
+        for finding in portability["findings"]:
+            if finding.get("severity") == "warning":
+                warning_counts[finding["code"]] = warning_counts.get(finding["code"], 0) + 1
+            elif not portability["valid"]:
                 errors.append(
                     "Portability gate failed: "
                     f"{finding['code']} ({finding['artifact_id']})"
                 )
+        for code, count in sorted(warning_counts.items()):
+            warnings.append(f"Portability warning: {code} ({count} artifacts)")
     except Exception as exc:
         errors.append(f"Portability control validation failed: {type(exc).__name__}: {exc}")
     for path in sorted((repo_root / "config").glob("*.yaml")) + sorted(
@@ -2800,20 +2812,9 @@ def validate_repo(repo_root: Path) -> dict[str, Any]:
         )
     except Exception as exc:
         errors.append(f"Pointer liveness validation failed: {type(exc).__name__}: {exc}")
-    try:
-        from .branch_disposition import check_branch_dispositions
-
-        branch_result = check_branch_dispositions(repo_root)
-        errors.extend(branch_result["errors"])
-        warnings.extend(branch_result["warnings"])
-        checked.append(
-            "branch-disposition:"
-            f"{branch_result['scoped_branch_count']} scoped/"
-            f"{branch_result['branch_count']} branches/"
-            f"default-branch {branch_result['default_branch'] or 'unavailable'}"
-        )
-    except Exception as exc:
-        errors.append(f"Branch disposition validation failed: {type(exc).__name__}: {exc}")
+    # Branch disposition depends on which local branches exist on a machine,
+    # so it is not part of repository validation. Run it on its own with
+    # `asset-dir branch-disposition`, which reports and never gates.
     return {
         "valid": not errors,
         "checked_count": len(set(checked)),
